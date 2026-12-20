@@ -1,0 +1,72 @@
+import { describe, expect, it } from 'vitest';
+import { suggestDowngrade } from './downgrade';
+import { MODEL_PRICES } from '@/data/prices';
+import { MODEL_TIERS } from '@/data/tiers';
+import type { WorkloadLine } from '@/lib/types';
+
+const line = (overrides: Partial<WorkloadLine> = {}): WorkloadLine => ({
+  id: 'l1',
+  label: 'Support chat',
+  modelId: 'openai/gpt-6.3-astra',
+  requestsPerMonth: 100_000,
+  avgInputTokens: 1_000,
+  avgOutputTokens: 200,
+  taskType: 'chat',
+  quality: 'good_enough',
+  cacheablePrefixShare: 0,
+  batchableShare: 0,
+  ...overrides,
+});
+
+describe('suggestDowngrade', () => {
+  it('moves a "good enough" chat line off a frontier model to the cheapest strong model', () => {
+    // 100M input + 20M output tokens. Astra: 100*8 + 20*40 = $1,600.
+    // Cheapest strong model for this mix: Mistral Large 4, 100*0.7 + 20*2.1 = $112.
+    // (DeepSeek V4 Pro would be $211.20, Gemini 3.5 Flash $330.)
+    const s = suggestDowngrade(line());
+    expect(s?.toModelId).toBe('mistral/mistral-large-4');
+    expect(s?.currentMonthly).toBeCloseTo(1600, 6);
+    expect(s?.newMonthly).toBeCloseTo(112, 6);
+    expect(s?.monthlySaving).toBeCloseTo(1488, 6);
+  });
+
+  it('never suggests a model below the quality the user asked for', () => {
+    const s = suggestDowngrade(line({ quality: 'frontier', modelId: 'anthropic/claude-fable-5-2' }));
+    expect(s).not.toBeNull();
+    expect(MODEL_TIERS[s!.toModelId]).toBe('frontier');
+  });
+
+  it('does not put a light model on code generation, even when the user asks for the cheapest', () => {
+    const s = suggestDowngrade(line({ taskType: 'code_generation', quality: 'cheapest' }));
+    expect(s).not.toBeNull();
+    expect(MODEL_TIERS[s!.toModelId]).not.toBe('light');
+  });
+
+  it('does allow a light model for simple classification when the user asks for the cheapest', () => {
+    const s = suggestDowngrade(line({ taskType: 'classification_extraction', quality: 'cheapest' }));
+    expect(MODEL_TIERS[s!.toModelId]).toBe('light');
+  });
+
+  it('stays with the same provider when asked to', () => {
+    const s = suggestDowngrade(line(), { sameProviderOnly: true });
+    expect(s?.toModelId.startsWith('openai/')).toBe(true);
+    expect(s?.toModelId).toBe('openai/gpt-6.1-terra');
+    expect(s?.reason).toContain('same provider');
+  });
+
+  it('returns null when the current model is already the cheapest acceptable one', () => {
+    // Ministral 3 8B: 100*0.15 + 20*0.15 = $18, the lowest of all 18 models for this mix.
+    expect(suggestDowngrade(line({ modelId: 'mistral/ministral-3-8b', quality: 'cheapest' }))).toBeNull();
+  });
+
+  it('only ever suggests something cheaper, so the saving is always positive', () => {
+    for (const model of MODEL_PRICES) {
+      const s = suggestDowngrade(line({ modelId: model.id }));
+      if (s) expect(s.monthlySaving).toBeGreaterThan(0);
+    }
+  });
+
+  it('rejects a model it has no price for instead of guessing', () => {
+    expect(() => suggestDowngrade(line({ modelId: 'made-up/model' }))).toThrow('Unknown model');
+  });
+});

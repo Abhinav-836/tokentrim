@@ -30,11 +30,21 @@ export interface ModelPrice {
   outputPerM: number;
   /** Price per 1M tokens read from cache, if the provider offers prompt caching. */
   cachedInputPerM?: number;
+  /** Price per 1M tokens written to cache, where the provider charges extra for it (Anthropic). */
+  cacheWritePerM?: number;
   /** Batch API discount as a fraction (0.5 = 50% off), if offered. */
   batchDiscount?: number;
   sourceUrl: string;
   checkedOn: string; // YYYY-MM-DD
 }
+
+/**
+ * How capable a model is, judged per model in MODEL_TIERS.md.
+ * frontier: the best reasoning and coding models. strong: reliable for most production work.
+ * light: fine for simple, well-defined tasks (classification, extraction, short chat).
+ */
+export const QUALITY_TIERS = ['light', 'strong', 'frontier'] as const;
+export type QualityTier = (typeof QUALITY_TIERS)[number];
 
 /** One line of a workload, e.g. "support chat on model X". */
 export interface WorkloadLine {
