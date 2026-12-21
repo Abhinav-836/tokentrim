@@ -21,3 +21,10 @@
 **Stuck on:** Mistral's marketing page and its docs show different prices for Mistral Large. I used the higher docs price and wrote down why. The tiers are based on each provider's own positioning, not yet on independent benchmarks.
 **Tomorrow:** Prompt caching and batch levers on top of the downgrade (in that order, with a test that they don't double-count), check the tiers against public benchmarks, and start the workload input form. Keep looking for conversations 2 and 3.
 
+## Day 4 — 2026-12-21
+**Hours worked:** 2.5
+**Shipped today:** The other three saving levers in `src/lib/engine/levers.ts`: prompt caching (cache reads at the read price, cache misses at the write price, 90% hit rate stated as an assumption), batch pricing on the share of requests that can wait, and Meterline's flat 20% committed-capacity discount. `analyseLine` applies all four levers in a fixed order (downgrade, caching, batch, committed), each starting from the cost the previous one left, so the savings add up exactly to the total. Checked every quality tier against the Artificial Analysis Intelligence Index and added the scores to MODEL_TIERS.md. 8 new tests (22 in total), including one that runs every model at every quality level and checks the steps sum to the total saving.
+**Learned:** Two savings can't simply be added. 50% caching and 40% batch on the same line give $253.60, not the $237 you'd get by adding their separate savings, because batch only discounts what caching left. Measuring each lever on the cost left by the one before makes double-counting impossible by construction. Also, a provider's "flagship" label isn't a quality guarantee: Mistral Large 4 scores 24 on the index, the same as GPT-6 Luna.
+**Stuck on:** Several models have no published score yet (the Gemini models, DeepSeek V4 Pro, the small Mistral and gpt-oss models). I kept their tier from the provider's positioning, marked the stronger ones unverified, and did not guess numbers.
+**Tomorrow:** The workload input form (multi-line, saved across reloads) and the results page showing each lever step, then the plain-English intake. Keep looking for conversations 2 and 3.
+

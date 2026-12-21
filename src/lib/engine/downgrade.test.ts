@@ -21,13 +21,14 @@ const line = (overrides: Partial<WorkloadLine> = {}): WorkloadLine => ({
 describe('suggestDowngrade', () => {
   it('moves a "good enough" chat line off a frontier model to the cheapest strong model', () => {
     // 100M input + 20M output tokens. Astra: 100*8 + 20*40 = $1,600.
-    // Cheapest strong model for this mix: Mistral Large 4, 100*0.7 + 20*2.1 = $112.
-    // (DeepSeek V4 Pro would be $211.20, Gemini 3.5 Flash $330.)
+    // Cheapest strong model for this mix: GPT-6.1 Terra, 100*1 + 20*5 = $200.
+    // (DeepSeek V4 Pro would be $211.20, Gemini 3.5 Flash $330. Mistral Large 4 at $112 is
+    // cheaper but rated light after the benchmark check on 21 Dec, so it is not allowed here.)
     const s = suggestDowngrade(line());
-    expect(s?.toModelId).toBe('mistral/mistral-large-4');
+    expect(s?.toModelId).toBe('openai/gpt-6.1-terra');
     expect(s?.currentMonthly).toBeCloseTo(1600, 6);
-    expect(s?.newMonthly).toBeCloseTo(112, 6);
-    expect(s?.monthlySaving).toBeCloseTo(1488, 6);
+    expect(s?.newMonthly).toBeCloseTo(200, 6);
+    expect(s?.monthlySaving).toBeCloseTo(1400, 6);
   });
 
   it('never suggests a model below the quality the user asked for', () => {

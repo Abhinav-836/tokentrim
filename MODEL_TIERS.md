@@ -21,22 +21,32 @@ A cheaper model is suggested only if it meets that tier **and** costs less for t
 
 ## Tier per model
 
-| Model | Tier | Why |
-|---|---|---|
-| GPT-6.3 Astra | frontier | OpenAI's top model on its pricing page. |
-| GPT-6.2 Sol, GPT-6.1 Terra | strong | OpenAI's mid models. |
-| GPT-6 Luna | light | OpenAI's smallest, cheapest model. |
-| Claude Fable 5.2, Claude Opus 5.5 | frontier | Anthropic's top models ([models overview](https://platform.claude.com/docs/en/about-claude/models/overview)). |
-| Claude Sonnet 5.5 | strong | Anthropic's mid model, positioned for most production work. |
-| Claude Haiku 5.5 | light | Anthropic's fastest, cheapest model. |
-| Gemini 3.1 Pro (preview) | frontier | Google's top Gemini model ([models](https://ai.google.dev/gemini-api/docs/models)). |
-| Gemini 3.5 Flash | strong | Google's mid model. |
-| Gemini 3.1 Flash-Lite | light | Google's cost-focused model. |
-| Mistral Large 4 | strong | Mistral's flagship, recommended by Mistral "for most tasks and coding". Not rated frontier. |
-| Mistral Small 4, Ministral 3 8B | light | Mistral's cost-sensitive models. |
-| DeepSeek V4 Pro | strong | DeepSeek's top model. |
-| DeepSeek V4.1 Flash | light | DeepSeek's fast, cheap model. |
-| gpt-oss-120b, gpt-oss-20b (Groq) | light | Open-weight models. Rated conservatively until checked against benchmarks. |
+Checked against the [Artificial Analysis Intelligence Index](https://artificialanalysis.ai/leaderboards/models) on 2026-12-21. The index lists each model at its highest reasoning setting ("Max"/"High"), so real-world scores at default settings can be lower; that is one more reason to round down.
+
+**Bands:** frontier = 55 or more, strong = 40–54, light = below 40. A model with no published score keeps the tier its provider's positioning suggests and is marked *unverified*.
+
+| Model | Index | Tier | Note |
+|---|---|---|---|
+| Claude Fable 5.2 | 62 | frontier | |
+| GPT-6.3 Astra | 61 | frontier | |
+| Claude Opus 5.5 | 55 | frontier | |
+| GPT-6.2 Sol | 54 | strong | Just below the frontier band. |
+| Claude Sonnet 5.5 | 52 | strong | |
+| GPT-6.1 Terra | 47 | strong | |
+| DeepSeek V4.1 Flash | 38 | light | |
+| Claude Haiku 5.5 | 34 | light | |
+| GPT-6 Luna | 24 | light | |
+| Mistral Large 4 | 24 | light | **Moved from strong to light on 2026-12-21.** It is Mistral's flagship, but scores the same as GPT-6 Luna. |
+| Gemini 3.1 Pro (preview) | n/a | frontier *(unverified)* | Not on the leaderboard yet; Google's top model. |
+| Gemini 3.5 Flash | n/a | strong *(unverified)* | Not on the leaderboard yet. |
+| Gemini 3.1 Flash-Lite | n/a | light | |
+| DeepSeek V4 Pro | n/a | strong *(unverified)* | Listed with no score. |
+| Mistral Small 4, Ministral 3 8B | n/a | light | Listed with no score. |
+| gpt-oss-120b, gpt-oss-20b (Groq) | n/a | light | No score shown; kept at light. |
+
+### What changed because of the check
+
+Moving Mistral Large 4 to light changed the engine's answer for a typical "good enough" chat workload (100k requests, 1,000 tokens in, 200 out). It used to suggest Mistral Large 4 ($112/month); it now suggests GPT-6.1 Terra ($200/month). The saving shown is smaller, but it no longer recommends a model that scores like a small one.
 
 ## Rules I follow
 
@@ -46,4 +56,4 @@ A cheaper model is suggested only if it meets that tier **and** costs less for t
 
 ## Still to do
 
-The tiers above are based on each provider's own positioning of its models (flagship / mid / small), not yet on independent benchmarks. Day 4: check each tier against public leaderboards ([LMArena](https://lmarena.ai/leaderboard), [Artificial Analysis](https://artificialanalysis.ai/leaderboards/models)), add the scores to this table, and move any model whose scores disagree with its tier.
+Re-check the three *unverified* models when Artificial Analysis publishes their scores, and add a second source ([LMArena](https://lmarena.ai/leaderboard)) for models near a band edge (GPT-6.2 Sol at 54, Claude Opus 5.5 at 55).

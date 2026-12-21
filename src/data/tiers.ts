@@ -17,7 +17,8 @@ export const MODEL_TIERS: Readonly<Record<string, QualityTier>> = {
   'google/gemini-3.1-pro-preview': 'frontier',
   'google/gemini-3.5-flash': 'strong',
   'google/gemini-3.1-flash-lite': 'light',
-  'mistral/mistral-large-4': 'strong',
+  // Artificial Analysis Intelligence Index 24 (same as GPT-6 Luna): light, despite being Mistral's flagship.
+  'mistral/mistral-large-4': 'light',
   'mistral/mistral-small-4': 'light',
   'mistral/ministral-3-8b': 'light',
   'deepseek/deepseek-v4-pro': 'strong',
