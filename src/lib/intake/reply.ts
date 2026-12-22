@@ -1,8 +1,8 @@
 import { findModel } from '@/data/prices';
 import { QUALITY_NEEDS, TASK_TYPES } from '@/lib/types';
 import { blankLine, LIMITS, MAX_LABEL, MAX_LINES, type DraftField, type DraftLine, type GuessableField } from '@/lib/workload';
-import { namesModel, numbersIn } from './evidence';
-import { PERIODS, REPLY_FIELDS, type Period, type ReplyField } from './prompt';
+import { namesModel, numbersIn, percentsIn } from './evidence';
+import { JUDGED_FIELDS, PERIODS, type Period } from './prompt';
 
 /** Months are 30 days here. The arithmetic is ours, never the model's. */
 const PER_MONTH: Record<Period, number> = { hour: 720, day: 30, week: 30 / 7, month: 1 };
@@ -11,9 +11,9 @@ export class BadReplyError extends Error {}
 
 /**
  * Turns the model's JSON into form lines. The provider promises to follow the schema, but this
- * code does not rely on that: the wrong shape throws, an impossible value is left blank for the
- * user to fill in, and "the user said this" is only believed if the number or model name is
- * really in their text.
+ * code does not rely on that: the wrong shape throws, and an impossible value is left blank for
+ * the user to fill in. Numbers and model names count as given only if they are in the user's
+ * text; the model's own opinion is used just for the kind of task and the quality need.
  */
 export function readReply(json: string, userText: string): DraftLine[] {
   let data: unknown;
@@ -23,32 +23,33 @@ export function readReply(json: string, userText: string): DraftLine[] {
     throw new BadReplyError('The reply was not JSON.');
   }
   if (!isRecord(data) || !Array.isArray(data.lines)) throw new BadReplyError('The reply had no list of lines.');
-  const numbers = numbersIn(userText);
-  return data.lines.slice(0, MAX_LINES).map((line, index) => readLine(line, index, userText, numbers));
+  return data.lines.slice(0, MAX_LINES).map((line, index) => readLine(line, index, userText));
 }
 
-function readLine(value: unknown, index: number, userText: string, numbers: Set<number>): DraftLine {
+function readLine(value: unknown, index: number, userText: string): DraftLine {
   if (!isRecord(value)) throw new BadReplyError(`Line ${index + 1} was not an object.`);
   const taskType = TASK_TYPES.find(t => t === value.task_type);
   const quality = QUALITY_NEEDS.find(q => q === value.quality);
   if (!taskType || !quality) throw new BadReplyError(`Line ${index + 1} had an unknown task type or quality.`);
 
-  const claimed = Array.isArray(value.guessed) ? REPLY_FIELDS.filter(f => (value.guessed as unknown[]).includes(f)) : [...REPLY_FIELDS];
+  const numbers = numbersIn(userText);
+  const tokenCounts = /token/i.test(userText) ? numbers : new Set<number>();
+  const percents = percentsIn(userText);
+  // No list at all means we cannot tell, so both count as guesses.
+  const judged = JUDGED_FIELDS.filter(f => !Array.isArray(value.guessed) || value.guessed.includes(f));
   const guessed = new Set<GuessableField>();
-  const mark = (field: GuessableField, replyField: ReplyField, proven = true) => {
-    if (claimed.includes(replyField) || !proven) guessed.add(field);
-  };
 
   const draft = blankLine(`intake-${index + 1}`);
   draft.label = typeof value.label === 'string' ? value.label.replace(/\s+/g, ' ').trim().slice(0, MAX_LABEL) : '';
   draft.taskType = taskType;
   draft.quality = quality;
-  mark('taskType', 'task_type');
-  mark('quality', 'quality');
+  if (judged.includes('task_type')) guessed.add('taskType');
+  // The prompt says to use good_enough when nothing was said, so that answer is always an assumption.
+  if (judged.includes('quality') || quality === 'good_enough') guessed.add('quality');
 
   if (typeof value.model === 'string' && findModel(value.model)) {
     draft.modelId = value.model;
-    mark('modelId', 'model', namesModel(userText, value.model));
+    if (!namesModel(userText, value.model)) guessed.add('modelId');
   } else {
     guessed.add('modelId'); // the form's default is showing, which the user never chose
   }
@@ -60,7 +61,7 @@ function readLine(value: unknown, index: number, userText: string, numbers: Set<
     const monthly = Math.round(requests * PER_MONTH[period]);
     if (inRange('requests', monthly)) {
       draft.requests = String(monthly);
-      mark('requests', 'requests', isWritten(requests, numbers));
+      if (!isWritten(requests, numbers)) guessed.add('requests');
     }
   }
 
@@ -68,7 +69,7 @@ function readLine(value: unknown, index: number, userText: string, numbers: Set<
     const count = wholeNumber(value[replyField]);
     if (count === null || !inRange(field, count)) return;
     draft[field] = String(count);
-    mark(field, replyField, numbers.has(count));
+    if (!tokenCounts.has(count)) guessed.add(field);
   };
   tokens('inputTokens', 'input_tokens');
   tokens('outputTokens', 'output_tokens');
@@ -77,7 +78,7 @@ function readLine(value: unknown, index: number, userText: string, numbers: Set<
     const share = wholeNumber(value[replyField]);
     if (share === null || share > 100) return; // not mentioned: stays at 0, which claims no saving
     draft[field] = share;
-    mark(field, replyField, numbers.has(share));
+    if (!percents.has(share)) guessed.add(field);
   };
   percent('cachePercent', 'repeated_input_percent');
   percent('batchPercent', 'can_wait_percent');

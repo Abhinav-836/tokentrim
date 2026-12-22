@@ -26,9 +26,19 @@ describe('readReply', () => {
     expect(parseDraft(draft!).line).toMatchObject({ requestsPerMonth: 180_000, cacheablePrefixShare: 0.6 });
   });
 
-  it('marks a value as a guess when the model says the user gave it but the text does not', () => {
+  it('marks a model or number as a guess whenever it is not in the text, whatever the model claims', () => {
     const [draft] = readReply(reply({ ...good, model: 'openai/gpt-6-luna', output_tokens: 900, guessed: [] }), TEXT);
-    expect(draft!.guessed).toEqual(['modelId', 'outputTokens']);
+    expect(draft!.guessed).toEqual(['quality', 'modelId', 'outputTokens']);
+  });
+
+  it('does not mark numbers the user typed, even if the model calls everything a guess (seen live with prompt 1)', () => {
+    const [draft] = readReply(reply({ ...good, guessed: ['model', 'requests', 'input_tokens', 'output_tokens', 'task_type', 'quality', 'repeated_input_percent'] }), TEXT);
+    expect(draft!.guessed).toEqual(['taskType', 'quality']);
+  });
+
+  it('does not take a number about something else as a token count or a percentage', () => {
+    const [draft] = readReply(reply({ ...good, input_tokens: 2000, repeated_input_percent: 40 }), 'Support chat on Claude Sonnet 5.6 for 2,000 users in 40 cities, 6,000 messages a day');
+    expect(draft!.guessed).toEqual(expect.arrayContaining(['inputTokens', 'cachePercent']));
   });
 
   it('leaves missing or impossible numbers blank instead of inventing them', () => {

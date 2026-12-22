@@ -6,7 +6,7 @@ import { POST } from './route';
 const TEXT = 'Support chat on Claude Sonnet 5.6, 6,000 messages a day';
 const LINE = {
   label: 'Support chat', model: 'anthropic/claude-sonnet-5-6', requests: 6000, period: 'day', input_tokens: 1200, output_tokens: 300,
-  task_type: 'chat', quality: 'good_enough', repeated_input_percent: null, can_wait_percent: null, guessed: ['input_tokens', 'output_tokens', 'quality'],
+  task_type: 'chat', quality: 'good_enough', repeated_input_percent: null, can_wait_percent: null, guessed: ['quality'],
 };
 
 const model = vi.fn<typeof fetch>();
