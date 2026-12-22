@@ -3,7 +3,7 @@
 import { useId } from 'react';
 import { MODEL_PRICES } from '@/data/prices';
 import { PROVIDER_NAMES, PROVIDERS, QUALITY_NEEDS, TASK_TYPES, type QualityNeed, type TaskType } from '@/lib/types';
-import { MAX_LABEL, QUALITY_LABELS, TASK_LABELS, type DraftErrors, type DraftField, type DraftLine } from '@/lib/workload';
+import { MAX_LABEL, QUALITY_LABELS, TASK_LABELS, type DraftErrors, type DraftField, type DraftLine, type GuessableField } from '@/lib/workload';
 
 interface Props {
   draft: DraftLine;
@@ -17,11 +17,16 @@ export function LineEditor({ draft, index, errors, onChange, onRemove }: Props) 
   const id = useId();
   const name = draft.label.trim() || `Workload ${index + 1}`;
 
+  /** Part of the label, so screen readers hear it with the field's name. */
+  const guess = (field: GuessableField) => draft.guessed?.includes(field) && <span className="guess">our guess</span>;
+
   const count = (field: DraftField, label: string, hint: string) => {
     const error = errors[field];
     return (
       <div className="field">
-        <label htmlFor={`${id}-${field}`}>{label}</label>
+        <label htmlFor={`${id}-${field}`}>
+          {label} {guess(field)}
+        </label>
         <input
           id={`${id}-${field}`}
           inputMode="numeric"
@@ -42,7 +47,7 @@ export function LineEditor({ draft, index, errors, onChange, onRemove }: Props) 
   const share = (field: 'cachePercent' | 'batchPercent', label: string, hint: string) => (
     <div className="field">
       <label htmlFor={`${id}-${field}`}>
-        {label} <output htmlFor={`${id}-${field}`}>{draft[field]}%</output>
+        {label} <output htmlFor={`${id}-${field}`}>{draft[field]}%</output> {guess(field)}
       </label>
       <input
         id={`${id}-${field}`}
@@ -83,7 +88,7 @@ export function LineEditor({ draft, index, errors, onChange, onRemove }: Props) 
 
       <div className="grid three">
         <div className="field">
-          <label htmlFor={`${id}-model`}>Model you use now</label>
+          <label htmlFor={`${id}-model`}>Model you use now {guess('modelId')}</label>
           <select id={`${id}-model`} value={draft.modelId} onChange={e => onChange({ modelId: e.target.value })}>
             {PROVIDERS.map(provider => (
               <optgroup key={provider} label={PROVIDER_NAMES[provider]}>
@@ -97,7 +102,7 @@ export function LineEditor({ draft, index, errors, onChange, onRemove }: Props) 
           </select>
         </div>
         <div className="field">
-          <label htmlFor={`${id}-task`}>Kind of task</label>
+          <label htmlFor={`${id}-task`}>Kind of task {guess('taskType')}</label>
           <select id={`${id}-task`} value={draft.taskType} onChange={e => onChange({ taskType: e.target.value as TaskType })}>
             {TASK_TYPES.map(t => (
               <option key={t} value={t}>
@@ -107,7 +112,7 @@ export function LineEditor({ draft, index, errors, onChange, onRemove }: Props) 
           </select>
         </div>
         <div className="field">
-          <label htmlFor={`${id}-quality`}>Quality you need</label>
+          <label htmlFor={`${id}-quality`}>Quality you need {guess('quality')}</label>
           <select id={`${id}-quality`} value={draft.quality} onChange={e => onChange({ quality: e.target.value as QualityNeed })}>
             {QUALITY_NEEDS.map(q => (
               <option key={q} value={q}>

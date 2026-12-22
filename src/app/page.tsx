@@ -1,4 +1,5 @@
 import { WorkloadForm } from '@/components/WorkloadForm';
+import { intakeIsOn } from '@/lib/intake/ask-model';
 
 export default function Home() {
   return (
@@ -10,7 +11,7 @@ export default function Home() {
           bar, and what caching, batching and routing would take off.
         </p>
       </div>
-      <WorkloadForm />
+      <WorkloadForm plainEnglish={intakeIsOn()} />
     </main>
   );
 }
