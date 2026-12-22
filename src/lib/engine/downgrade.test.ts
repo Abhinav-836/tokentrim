@@ -22,7 +22,7 @@ describe('suggestDowngrade', () => {
   it('moves a "good enough" chat line off a frontier model to the cheapest strong model', () => {
     // 100M input + 20M output tokens. Astra: 100*8 + 20*40 = $1,600.
     // Cheapest strong model for this mix: GPT-6.1 Terra, 100*1 + 20*5 = $200.
-    // (DeepSeek V4 Pro would be $211.20, Gemini 3.5 Flash $330. Mistral Large 4 at $112 is
+    // (DeepSeek V4 Pro would be $211.20, Gemini 3.8 Flash $300. Mistral Large 4 at $112 is
     // cheaper but rated light after the benchmark check on 21 Dec, so it is not allowed here.)
     const s = suggestDowngrade(line());
     expect(s?.toModelId).toBe('openai/gpt-6.1-terra');
@@ -52,11 +52,18 @@ describe('suggestDowngrade', () => {
     const s = suggestDowngrade(line(), { sameProviderOnly: true });
     expect(s?.toModelId.startsWith('openai/')).toBe(true);
     expect(s?.toModelId).toBe('openai/gpt-6.1-terra');
-    expect(s?.reason).toContain('same provider');
+    expect(s?.reason).toContain('Same provider');
+  });
+
+  it('prefers the current provider when two models cost the same', () => {
+    // GPT-6 Luna and Claude Haiku 5.5 have identical prices. With few output tokens both beat Ministral 3 8B.
+    const cheap = { taskType: 'classification_extraction', quality: 'cheapest', avgOutputTokens: 40 } as const;
+    expect(suggestDowngrade(line({ ...cheap, modelId: 'anthropic/claude-sonnet-5-6' }))?.toModelId).toBe('anthropic/claude-haiku-5-5');
+    expect(suggestDowngrade(line({ ...cheap, modelId: 'openai/gpt-6.2-sol' }))?.toModelId).toBe('openai/gpt-6-luna');
   });
 
   it('returns null when the current model is already the cheapest acceptable one', () => {
-    // Ministral 3 8B: 100*0.15 + 20*0.15 = $18, the lowest of all 18 models for this mix.
+    // Ministral 3 8B: 100*0.15 + 20*0.15 = $18, the lowest of all 21 models for this mix.
     expect(suggestDowngrade(line({ modelId: 'mistral/ministral-3-8b', quality: 'cheapest' }))).toBeNull();
   });
 

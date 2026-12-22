@@ -6,6 +6,15 @@
 export const PROVIDERS = ['openai', 'anthropic', 'google', 'mistral', 'deepseek', 'groq'] as const;
 export type Provider = (typeof PROVIDERS)[number];
 
+export const PROVIDER_NAMES: Readonly<Record<Provider, string>> = {
+  openai: 'OpenAI',
+  anthropic: 'Anthropic',
+  google: 'Google',
+  mistral: 'Mistral',
+  deepseek: 'DeepSeek',
+  groq: 'Groq',
+};
+
 export const TASK_TYPES = [
   'chat',
   'classification_extraction',
@@ -34,6 +43,8 @@ export interface ModelPrice {
   cacheWritePerM?: number;
   /** Batch API discount as a fraction (0.5 = 50% off), if offered. */
   batchDiscount?: number;
+  /** The listed price only holds up to this many input tokens per request; longer prompts cost more. */
+  priceUpToInputTokens?: number;
   sourceUrl: string;
   checkedOn: string; // YYYY-MM-DD
 }

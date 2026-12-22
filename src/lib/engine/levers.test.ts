@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { analyseLine, costWith, CACHE_HIT_RATE, LEVER_ORDER } from './levers';
+import { analyseLine, costWith, routingTarget, CACHE_HIT_RATE, LEVER_ORDER, ROUTED_SHARE } from './levers';
 import { findModel, MODEL_PRICES } from '@/data/prices';
 import type { WorkloadLine } from '@/lib/types';
 
@@ -47,6 +47,41 @@ describe('batch lever', () => {
     const batch = r.steps.find(s => s.lever === 'batch')!;
     expect(batch.saving).toBe(0);
     expect(batch.note).toContain('no batch API');
+  });
+});
+
+describe('routing lever', () => {
+  const terra = line({ modelId: 'openai/gpt-6.1-terra', quality: 'good_enough' });
+
+  it('moves the assumed simple share to a light model on the same provider', () => {
+    // Terra: 100M x $1 + 20M x $5 = $200. GPT-6 Luna: 100M x $0.10 + 20M x $0.50 = $20.
+    // 70% stays on Terra ($140), 30% goes to Luna ($6).
+    const r = analyseLine(terra);
+    expect(ROUTED_SHARE).toBe(0.3);
+    expect(r.routedModelId).toBe('openai/gpt-6-luna');
+    const routing = r.steps.find(s => s.lever === 'routing')!;
+    expect(routing.before).toBeCloseTo(200, 6);
+    expect(routing.after).toBeCloseTo(146, 6);
+  });
+
+  it('prices caching on each routed model separately, not on the main model alone', () => {
+    // Half the input repeats. Terra: 50 + 45 x 0.05 + 5 x 1 + 100 = $157.25. Luna: 5 + 45 x 0.01 + 5 x 0.1 + 10 = $15.95.
+    const r = analyseLine({ ...terra, cacheablePrefixShare: 0.5 });
+    const caching = r.steps.find(s => s.lever === 'caching')!;
+    expect(caching.after).toBeCloseTo(0.7 * 157.25 + 0.3 * 15.95, 6);
+  });
+
+  it('never routes work the user wants on frontier, or code and agents', () => {
+    for (const l of [line(), line({ quality: 'good_enough', taskType: 'code_generation' }), line({ quality: 'cheapest', taskType: 'agentic' })]) {
+      const r = analyseLine(l);
+      expect(r.routedModelId).toBeNull();
+      expect(r.steps.find(s => s.lever === 'routing')!.saving).toBe(0);
+    }
+  });
+
+  it('says why when the model is already a light one', () => {
+    const luna = findModel('openai/gpt-6-luna')!;
+    expect(routingTarget(line({ quality: 'cheapest' }), luna).why).toContain('already a light model');
   });
 });
 

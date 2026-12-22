@@ -7,31 +7,38 @@ import type { ModelPrice } from '@/lib/types';
  * When a provider changes a price, change it here and in PRICING_SOURCES.md in the same commit.
  */
 const CHECKED = '2026-12-20';
+/** Models added or re-checked on Day 5. */
+const RECHECKED = '2026-12-22';
 
 const OPENAI = 'https://developers.openai.com/api/docs/pricing';
 const ANTHROPIC = 'https://platform.claude.com/docs/en/about-claude/pricing';
-const GOOGLE = 'https://ai.google.dev/gemini-api/docs/pricing';
+const GOOGLE = 'https://aistudio.google.com/docs/pricing';
 const MISTRAL = 'https://docs.mistral.ai/inference/pricing';
 const DEEPSEEK = 'https://api-docs.deepseek.com/quick_start/pricing';
 const GROQ = 'https://console.groq.com/docs/models';
 
 export const MODEL_PRICES: readonly ModelPrice[] = [
   // OpenAI: prices for requests up to 272k input tokens. Batch API is 50% off.
-  { id: 'openai/gpt-6.3-astra', provider: 'openai', name: 'GPT-6.3 Astra', size: 'flagship', inputPerM: 8, cachedInputPerM: 0.4, outputPerM: 40, batchDiscount: 0.5, sourceUrl: OPENAI, checkedOn: CHECKED },
-  { id: 'openai/gpt-6.2-sol', provider: 'openai', name: 'GPT-6.2 Sol', size: 'mid', inputPerM: 2, cachedInputPerM: 0.1, outputPerM: 10, batchDiscount: 0.5, sourceUrl: OPENAI, checkedOn: CHECKED },
-  { id: 'openai/gpt-6.1-terra', provider: 'openai', name: 'GPT-6.1 Terra', size: 'mid', inputPerM: 1, cachedInputPerM: 0.05, outputPerM: 5, batchDiscount: 0.5, sourceUrl: OPENAI, checkedOn: CHECKED },
-  { id: 'openai/gpt-6-luna', provider: 'openai', name: 'GPT-6 Luna', size: 'small', inputPerM: 0.1, cachedInputPerM: 0.01, outputPerM: 0.5, batchDiscount: 0.5, sourceUrl: OPENAI, checkedOn: CHECKED },
+  { id: 'openai/gpt-6.3-astra', provider: 'openai', name: 'GPT-6.3 Astra', size: 'flagship', inputPerM: 8, cachedInputPerM: 0.4, outputPerM: 40, batchDiscount: 0.5, priceUpToInputTokens: 272_000, sourceUrl: OPENAI, checkedOn: CHECKED },
+  { id: 'openai/gpt-6.2-sol', provider: 'openai', name: 'GPT-6.2 Sol', size: 'mid', inputPerM: 2, cachedInputPerM: 0.1, outputPerM: 10, batchDiscount: 0.5, priceUpToInputTokens: 272_000, sourceUrl: OPENAI, checkedOn: CHECKED },
+  { id: 'openai/gpt-6.1-terra', provider: 'openai', name: 'GPT-6.1 Terra', size: 'mid', inputPerM: 1, cachedInputPerM: 0.05, outputPerM: 5, batchDiscount: 0.5, priceUpToInputTokens: 272_000, sourceUrl: OPENAI, checkedOn: CHECKED },
+  { id: 'openai/gpt-6-luna', provider: 'openai', name: 'GPT-6 Luna', size: 'small', inputPerM: 0.1, cachedInputPerM: 0.01, outputPerM: 0.5, batchDiscount: 0.5, priceUpToInputTokens: 272_000, sourceUrl: OPENAI, checkedOn: CHECKED },
 
   // Anthropic: cache reads ~0.05x input, 5-minute cache writes 1.25x input. Batch is 50% off.
   { id: 'anthropic/claude-fable-5-2', provider: 'anthropic', name: 'Claude Fable 5.2', size: 'flagship', inputPerM: 8, cachedInputPerM: 0.2, cacheWritePerM: 10, outputPerM: 40, batchDiscount: 0.5, sourceUrl: ANTHROPIC, checkedOn: CHECKED },
+  { id: 'anthropic/claude-opus-5-6', provider: 'anthropic', name: 'Claude Opus 5.6', size: 'flagship', inputPerM: 4, cachedInputPerM: 0.2, cacheWritePerM: 5, outputPerM: 20, batchDiscount: 0.5, sourceUrl: ANTHROPIC, checkedOn: RECHECKED },
   { id: 'anthropic/claude-opus-5-5', provider: 'anthropic', name: 'Claude Opus 5.5', size: 'flagship', inputPerM: 4, cachedInputPerM: 0.2, cacheWritePerM: 5, outputPerM: 20, batchDiscount: 0.5, sourceUrl: ANTHROPIC, checkedOn: CHECKED },
+  { id: 'anthropic/claude-sonnet-5-6', provider: 'anthropic', name: 'Claude Sonnet 5.6', size: 'mid', inputPerM: 2, cachedInputPerM: 0.1, cacheWritePerM: 2.5, outputPerM: 10, batchDiscount: 0.5, sourceUrl: ANTHROPIC, checkedOn: RECHECKED },
   { id: 'anthropic/claude-sonnet-5-5', provider: 'anthropic', name: 'Claude Sonnet 5.5', size: 'mid', inputPerM: 2, cachedInputPerM: 0.1, cacheWritePerM: 2.5, outputPerM: 10, batchDiscount: 0.5, sourceUrl: ANTHROPIC, checkedOn: CHECKED },
   // Haiku 5.5 price for prompts up to 100k tokens; longer prompts cost 5x (see PRICING_SOURCES.md).
-  { id: 'anthropic/claude-haiku-5-5', provider: 'anthropic', name: 'Claude Haiku 5.5', size: 'small', inputPerM: 0.1, cachedInputPerM: 0.01, cacheWritePerM: 0.125, outputPerM: 0.5, batchDiscount: 0.5, sourceUrl: ANTHROPIC, checkedOn: CHECKED },
+  { id: 'anthropic/claude-haiku-5-5', provider: 'anthropic', name: 'Claude Haiku 5.5', size: 'small', inputPerM: 0.1, cachedInputPerM: 0.01, cacheWritePerM: 0.125, outputPerM: 0.5, batchDiscount: 0.5, priceUpToInputTokens: 100_000, sourceUrl: ANTHROPIC, checkedOn: CHECKED },
 
-  // Google: paid tier. Gemini 3.1 Pro price is for prompts up to 200k tokens. Batch is 50% off.
-  { id: 'google/gemini-3.1-pro-preview', provider: 'google', name: 'Gemini 3.1 Pro (preview)', size: 'flagship', inputPerM: 2, cachedInputPerM: 0.2, outputPerM: 12, batchDiscount: 0.5, sourceUrl: GOOGLE, checkedOn: CHECKED },
-  { id: 'google/gemini-3.5-flash', provider: 'google', name: 'Gemini 3.5 Flash', size: 'mid', inputPerM: 1.5, cachedInputPerM: 0.15, outputPerM: 9, batchDiscount: 0.5, sourceUrl: GOOGLE, checkedOn: CHECKED },
+  // Google: paid tier. Batch is 50% off. Gemini 3.1 Pro price is for prompts up to 200k tokens.
+  // Gemini 4 charges 1.25x input for cache writes from 12 Jan 2027, and Gemini 3.8 Flash doubles in price on
+  // 1 Jan 2027. Both are priced at the 2027 rate, so a suggestion made today is still true next month.
+  { id: 'google/gemini-4-carbon', provider: 'google', name: 'Gemini 4 Carbon', size: 'flagship', inputPerM: 4, cachedInputPerM: 0.2, cacheWritePerM: 5, outputPerM: 20, batchDiscount: 0.5, sourceUrl: GOOGLE, checkedOn: RECHECKED },
+  { id: 'google/gemini-3.1-pro-preview', provider: 'google', name: 'Gemini 3.1 Pro (preview)', size: 'flagship', inputPerM: 2, cachedInputPerM: 0.2, outputPerM: 12, batchDiscount: 0.5, priceUpToInputTokens: 200_000, sourceUrl: GOOGLE, checkedOn: CHECKED },
+  { id: 'google/gemini-3.8-flash', provider: 'google', name: 'Gemini 3.8 Flash', size: 'mid', inputPerM: 1.5, cachedInputPerM: 0.15, outputPerM: 7.5, batchDiscount: 0.5, sourceUrl: GOOGLE, checkedOn: RECHECKED },
   { id: 'google/gemini-3.1-flash-lite', provider: 'google', name: 'Gemini 3.1 Flash-Lite', size: 'small', inputPerM: 0.25, cachedInputPerM: 0.025, outputPerM: 1.5, batchDiscount: 0.5, sourceUrl: GOOGLE, checkedOn: CHECKED },
 
   // Mistral: rate list on docs.mistral.ai. Batch is 50% off (mistral.ai/pricing). Only Large lists a cached price.
