@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react';
-import { blankLine, restoreDrafts, type DraftLine } from './workload';
+import { applyChange, blankLine, restoreDrafts, type DraftLine } from './workload';
 
 /**
  * The workload being typed, kept in localStorage so a reload or a trip to the results page
@@ -33,7 +33,7 @@ export function saveDrafts(next: DraftLine[]): void {
 }
 
 export function updateDraft(id: string, change: Partial<DraftLine>): void {
-  saveDrafts(read().map(draft => (draft.id === id ? { ...draft, ...change } : draft)));
+  saveDrafts(read().map(draft => (draft.id === id ? applyChange(draft, change) : draft)));
 }
 
 function subscribe(listener: () => void): () => void {

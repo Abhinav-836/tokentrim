@@ -4,7 +4,7 @@ import { QUALITY_NEEDS, TASK_TYPES, type QualityNeed, type TaskType, type Worklo
 /**
  * The form's own shape: numbers stay as typed text and shares as whole percentages, so a
  * half-typed field is never silently turned into a zero. parseDraft is the only way from here
- * to a WorkloadLine. The plain-English intake will go through the same check.
+ * to a WorkloadLine. The plain-English intake fills in drafts too, so it goes through the same check.
  */
 export interface DraftLine {
   id: string;
@@ -17,7 +17,21 @@ export interface DraftLine {
   quality: QualityNeed;
   cachePercent: number;
   batchPercent: number;
+  /** Fields the plain-English intake estimated. Shown as "our guess" until the user edits or accepts them. */
+  guessed?: GuessableField[];
 }
+
+export const GUESSABLE_FIELDS = [
+  'modelId',
+  'requests',
+  'inputTokens',
+  'outputTokens',
+  'taskType',
+  'quality',
+  'cachePercent',
+  'batchPercent',
+] as const;
+export type GuessableField = (typeof GUESSABLE_FIELDS)[number];
 
 export const MAX_LINES = 10;
 export const MAX_LABEL = 60;
@@ -141,10 +155,26 @@ export function restoreDrafts(stored: string | null): DraftLine[] | null {
         quality: QUALITY_NEEDS.find(q => q === v.quality) ?? 'good_enough',
         cachePercent: clampPercent(v.cachePercent),
         batchPercent: clampPercent(v.batchPercent),
+        ...keepGuesses(v.guessed),
       },
     ];
   });
   return drafts.length > 0 ? drafts : null;
+}
+
+function keepGuesses(value: unknown): Pick<DraftLine, 'guessed'> {
+  if (!Array.isArray(value)) return {};
+  const guessed = GUESSABLE_FIELDS.filter(field => value.includes(field));
+  return guessed.length > 0 ? { guessed } : {};
+}
+
+/** Changes a line. Whatever the user just edited is no longer our guess. */
+export function applyChange(draft: DraftLine, change: Partial<DraftLine>): DraftLine {
+  return { ...draft, ...change, ...(draft.guessed && { guessed: draft.guessed.filter(field => !(field in change)) }) };
+}
+
+export function countGuesses(drafts: DraftLine[]): number {
+  return drafts.reduce((sum, draft) => sum + (draft.guessed?.length ?? 0), 0);
 }
 
 function clampPercent(value: unknown): number {

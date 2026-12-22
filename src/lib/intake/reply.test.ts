@@ -1,0 +1,72 @@
+import { describe, expect, it } from 'vitest';
+import { parseDraft, restoreDrafts } from '@/lib/workload';
+import { namesModel, numbersIn } from './evidence';
+import { BadReplyError, readReply } from './reply';
+
+const TEXT = 'We run support chat on Claude Sonnet 5.6, 6,000 messages a day, 1,800 tokens in and 350 out. 60% of the prompt is the same every time.';
+const good = {
+  label: 'Support chat',
+  model: 'anthropic/claude-sonnet-5-6',
+  requests: 6000,
+  period: 'day',
+  input_tokens: 1800,
+  output_tokens: 350,
+  task_type: 'chat',
+  quality: 'good_enough',
+  repeated_input_percent: 60,
+  can_wait_percent: null,
+  guessed: ['quality'],
+};
+const reply = (...lines: unknown[]) => JSON.stringify({ lines });
+
+describe('readReply', () => {
+  it('fills a form line that passes the same check as typed input, and does the monthly sum itself', () => {
+    const [draft] = readReply(reply(good), TEXT);
+    expect(draft).toMatchObject({ modelId: 'anthropic/claude-sonnet-5-6', requests: '180000', cachePercent: 60, batchPercent: 0, guessed: ['quality'] });
+    expect(parseDraft(draft!).line).toMatchObject({ requestsPerMonth: 180_000, cacheablePrefixShare: 0.6 });
+  });
+
+  it('marks a value as a guess when the model says the user gave it but the text does not', () => {
+    const [draft] = readReply(reply({ ...good, model: 'openai/gpt-6-luna', output_tokens: 900, guessed: [] }), TEXT);
+    expect(draft!.guessed).toEqual(['modelId', 'outputTokens']);
+  });
+
+  it('leaves missing or impossible numbers blank instead of inventing them', () => {
+    const [draft] = readReply(reply({ ...good, requests: null, period: null, input_tokens: -5, output_tokens: 9e9 }), TEXT);
+    expect(draft).toMatchObject({ requests: '', inputTokens: '', outputTokens: '' });
+    expect(parseDraft(draft!).line).toBeNull();
+  });
+
+  it('flags the default model when the user named none', () => {
+    expect(readReply(reply({ ...good, model: null, guessed: [] }), 'support chat, 6,000 a day')[0]!.guessed).toContain('modelId');
+  });
+
+  it('rejects replies that are not the agreed shape', () => {
+    for (const bad of ['', 'Sure! Here you go', '[]', '{"lines":{}}', reply('x'), reply({ ...good, task_type: 'poetry' }), reply({ ...good, quality: null })]) {
+      expect(() => readReply(bad, TEXT), bad).toThrow(BadReplyError);
+    }
+  });
+
+  it('never returns more lines than the form can hold', () => {
+    expect(readReply(reply(...Array.from({ length: 40 }, () => good)), TEXT)).toHaveLength(10);
+  });
+
+  it('survives the trip through browser storage with its guesses', () => {
+    const drafts = readReply(reply(good), TEXT);
+    expect(restoreDrafts(JSON.stringify(drafts))).toEqual(drafts);
+  });
+});
+
+describe('evidence', () => {
+  it('reads numbers the way people write them', () => {
+    const found = numbersIn('50k a day, 1.2 million a month, 2 lakh, 1,20,000 and 3 mornings');
+    for (const n of [50_000, 1_200_000, 200_000, 120_000, 3]) expect(found.has(n)).toBe(true);
+    expect(found.has(3_000_000)).toBe(false);
+  });
+
+  it('needs the version, not only the family, before a model counts as named', () => {
+    expect(namesModel('we use sonnet 5.6', 'anthropic/claude-sonnet-5-6')).toBe(true);
+    expect(namesModel('we use Claude Sonnet', 'anthropic/claude-sonnet-5-6')).toBe(false);
+    expect(namesModel('gpt-oss-120b on Groq', 'groq/gpt-oss-120b')).toBe(true);
+  });
+});
