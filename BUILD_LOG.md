@@ -28,3 +28,9 @@
 **Stuck on:** Several models have no published score yet (the Gemini models, DeepSeek V4 Pro, the small Mistral and gpt-oss models). I kept their tier from the provider's positioning, marked the stronger ones unverified, and did not guess numbers.
 **Tomorrow:** The workload input form (multi-line, saved across reloads) and the results page showing each lever step, then the plain-English intake. Keep looking for conversations 2 and 3.
 
+## Day 5 — 2026-12-22
+**Hours worked:** 3
+**Shipped today:** TokenTrim is usable. The input form takes up to 10 workloads, shows today's cost while you type, explains each wrong field, and survives a reload. The results page shows the old bill struck out next to the new one, a waterfall of what each lever removes, and a card per workload with the recommended model, the reason, and the three cheapest models that qualify. Added the missing fifth lever, routing: 30% of simple requests go to a light model from the same provider. Added Claude Opus 5.6, Claude Sonnet 5.6, Gemini 4 Carbon and Gemini 3.8 Flash. 18 new tests (40 in total).
+**Learned:** Routing changes every step after it. Once a line is split between two models, caching and batch have to be priced on each model with its own rates, so I rewrote those steps to work on a mix. Looking at my own example report also showed a bad suggestion: a Claude user was told to move to OpenAI for a model that costs exactly the same as Claude Haiku. Ties now go to the provider you already use.
+**Stuck on:** Gemini 3.8 Flash doubles in price on 1 January. I priced it at the 2027 rate so the advice does not expire in ten days. The 30% routing share is an assumption I can't check without real traffic, so the results page says so.
+**Tomorrow:** The plain-English intake with schema checks and a manual fallback, saving and sharing a report by link, email capture with rate limits, and the first deploy. Conversations 2 and 3 are still open.

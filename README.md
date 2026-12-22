@@ -20,4 +20,6 @@ Requires Node 20.9 or newer. No environment variables are needed yet.
 
 - `BUILD_LOG.md` – one entry per day
 - `src/lib/types.ts` – shared types for workload lines and model prices
-- `src/lib/engine/` – the deterministic cost engine (no LLM calls)
+- `src/lib/engine/` – the deterministic cost engine (no LLM calls): `downgrade.ts` and `levers.ts` per line, `report.ts` for the whole workload
+- `src/lib/workload.ts` – the form's data and the one check every workload passes before it is costed
+- `src/components/` – the form (`WorkloadForm`, `LineEditor`) and the report (`ReportView`, `LeverChart`)
