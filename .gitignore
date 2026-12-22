@@ -9,3 +9,5 @@ next-env.d.ts
 .vercel
 coverage/
 intake-results.json
+# Written by next dev on every start
+AGENTS.md
