@@ -14,7 +14,7 @@ npm run typecheck
 npm test
 ```
 
-Requires Node 20.9 or newer. No environment variables are needed yet.
+Requires Node 20.9 or newer. Everything except the plain-English box works without environment variables. To turn that on, copy `.env.example` to `.env.local` and add a Groq key.
 
 ## Project files
 
@@ -22,4 +22,5 @@ Requires Node 20.9 or newer. No environment variables are needed yet.
 - `src/lib/types.ts` – shared types for workload lines and model prices
 - `src/lib/engine/` – the deterministic cost engine (no LLM calls): `downgrade.ts` and `levers.ts` per line, `report.ts` for the whole workload
 - `src/lib/workload.ts` – the form's data and the one check every workload passes before it is costed
-- `src/components/` – the form (`WorkloadForm`, `LineEditor`) and the report (`ReportView`, `LeverChart`)
+- `src/lib/intake/` and `src/app/api/intake/` – the only AI feature: plain English in, form lines out, every value checked (see `PROMPTS.md`)
+- `src/components/` – the form (`PlainEnglish`, `WorkloadForm`, `LineEditor`) and the report (`ReportView`, `LeverChart`)
