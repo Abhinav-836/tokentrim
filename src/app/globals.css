@@ -96,6 +96,7 @@ input[type='range'] { width: 100%; height: 1.75rem; margin: 0; accent-color: var
 .figures .per { font-size: 1.25rem; font-weight: 500; letter-spacing: 0; color: var(--muted); }
 .summary { font-size: 1.25rem; max-width: 56ch; }
 .verdict { max-width: 62ch; color: var(--muted); }
+.headline .button { justify-self: start; }
 
 .chart { display: grid; gap: 0.625rem; list-style: none; }
 .chart li { display: grid; grid-template-columns: 13rem minmax(0, 1fr) 6.5rem; align-items: center; gap: 1rem; }
