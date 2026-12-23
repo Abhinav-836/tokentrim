@@ -1,9 +1,12 @@
 import type { Metadata, Viewport } from 'next';
 import Link from 'next/link';
 import '@fontsource-variable/schibsted-grotesk';
+import { siteUrl } from '@/lib/site';
 import './globals.css';
 
 export const metadata: Metadata = {
+  metadataBase: siteUrl(),
+  twitter: { card: 'summary_large_image' },
   title: { default: 'TokenTrim: find out what your LLM API bill should be', template: '%s | TokenTrim' },
   description:
     'Describe your LLM workload and see what you spend today, which cheaper models fit, and which pricing levers you are missing. Free, no login.',

@@ -2,23 +2,31 @@ import Link from 'next/link';
 import { findModel } from '@/data/prices';
 import { CACHE_HIT_RATE, COMMITTED_DISCOUNT, ROUTED_SHARE } from '@/lib/engine/levers';
 import type { LineResult, WorkloadReport } from '@/lib/engine/report';
-import { money, percent } from '@/lib/format';
+import { money, percent, rupees, RUPEES_PER_DOLLAR } from '@/lib/format';
 import { TASK_LABELS } from '@/lib/workload';
 import { LEVER_NAMES, LeverChart } from './LeverChart';
 
 const modelName = (id: string) => findModel(id)?.name ?? id;
 
-/** The report itself. Takes only the computed report, so a shared link can render the same thing. */
-export function ReportView({ report }: { report: WorkloadReport }) {
+interface Props {
+  report: WorkloadReport;
+  /** True on a public link, where the reader is not the person whose bill it is. */
+  shared?: boolean;
+  /** What comes between the headline numbers and the detail. */
+  children?: React.ReactNode;
+}
+
+/** The report itself. Takes only the computed report, so a shared link renders the same thing. */
+export function ReportView({ report, shared = false, children }: Props) {
   const saves = report.monthlySaving >= 0.01;
   return (
     <>
       <section className="headline" aria-labelledby="headline">
-        <h1 id="headline">{saves ? 'Your bill, trimmed' : 'Your bill is already lean'}</h1>
+        <h1 id="headline">{shared ? (saves ? 'An LLM bill, trimmed' : 'An LLM bill that is already lean') : saves ? 'Your bill, trimmed' : 'Your bill is already lean'}</h1>
         <p className="figures">
           {saves && (
             <del>
-              <span className="sr-only">You spend </span>
+              <span className="sr-only">Now </span>
               {money(report.currentMonthly)}
             </del>
           )}
@@ -31,14 +39,14 @@ export function ReportView({ report }: { report: WorkloadReport }) {
         {saves ? (
           <p className="summary">
             That is <strong>{money(report.monthlySaving)}</strong> less every month, or <strong>{money(report.annualSaving)}</strong> a
-            year. You would pay {percent(1 - report.savingShare)} of what you pay now.
+            year (about {rupees(report.annualSaving)}).
           </p>
         ) : (
-          <p className="summary">You are on the cheapest models that meet your quality bar, and no pricing lever applies.</p>
+          <p className="summary">These are the cheapest models that meet the quality bar, and no pricing lever applies.</p>
         )}
-        <Verdict report={report} />
-        <Link href="/" className="link">
-          Change my workload
+        {!shared && <Verdict report={report} />}
+        <Link href="/" className={shared ? 'button' : 'link'}>
+          {shared ? 'Check your own bill' : 'Change my workload'}
         </Link>
       </section>
 
@@ -49,6 +57,8 @@ export function ReportView({ report }: { report: WorkloadReport }) {
           <LeverChart report={report} />
         </section>
       )}
+
+      {children}
 
       <section aria-labelledby="lines">
         <h2 id="lines">Workload by workload</h2>
@@ -64,6 +74,7 @@ export function ReportView({ report }: { report: WorkloadReport }) {
           <li>{percent(CACHE_HIT_RATE)} of repeated input is read from cache. Slow or bursty traffic gets fewer hits.</li>
           <li>{percent(ROUTED_SHARE)} of requests are simple enough for a light model, where routing applies. Test this on your own traffic.</li>
           <li>The last {percent(COMMITTED_DISCOUNT)} needs a capacity commitment through Meterline. Every other step you can do yourself.</li>
+          <li>Rupee amounts use ₹{RUPEES_PER_DOLLAR} to the dollar and are rounded.</li>
           <li>A model rating is a starting point. Run your own examples through a new model before you switch.</li>
         </ul>
       </section>

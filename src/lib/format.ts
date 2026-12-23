@@ -9,3 +9,12 @@ export function money(value: number): string {
 export function percent(share: number): string {
   return `${Math.round(share * 100)}%`;
 }
+
+/** Rupees per US dollar: the December 2026 average, rounded. Only ever shown as "about". */
+export const RUPEES_PER_DOLLAR = 93;
+const rupee = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumSignificantDigits: 3 });
+
+/** An approximate rupee amount for a dollar figure, with Indian digit grouping. */
+export function rupees(dollars: number): string {
+  return rupee.format(dollars * RUPEES_PER_DOLLAR);
+}
