@@ -136,3 +136,22 @@ td { text-align: right; font-weight: 600; white-space: nowrap; }
   .chart li { grid-template-columns: minmax(0, 1fr) auto; gap: 0.25rem 1rem; }
   .chart-track { grid-column: 1 / -1; grid-row: 2; }
 }
+
+/* Save and share */
+.share, .share form, .public-link { display: grid; gap: 1.25rem; }
+.share .hint { max-width: 62ch; }
+.share h2 + .hint { font-size: 1rem; margin-top: 0.25rem; }
+.share .error:empty { display: none; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.5rem; }
+.done { font-size: 1.125rem; font-weight: 600; }
+.trap { position: absolute; left: -100vw; }
+.public-link { padding-top: 1.25rem; border-top: 1px solid var(--rule); }
+.public-link .field { max-width: 40rem; }
+.share [aria-disabled='true'] { opacity: 0.7; cursor: progress; }
+
+.faq dl { display: grid; gap: 1.5rem 3rem; margin: 0; }
+.faq dt { font-weight: 700; }
+.faq dd { margin: 0.25rem 0 0; max-width: 62ch; color: var(--muted); }
+@media (min-width: 56rem) {
+  .faq dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

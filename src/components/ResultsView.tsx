@@ -5,9 +5,10 @@ import { analyseWorkload } from '@/lib/engine/report';
 import { useDrafts } from '@/lib/draft-store';
 import { parseDraft } from '@/lib/workload';
 import { ReportView } from './ReportView';
+import { SharePanel } from './SharePanel';
 
-/** Works the report out in the browser from the saved form. Nothing is sent anywhere. */
-export function ResultsView() {
+/** Works the report out in the browser from the saved form. Nothing is sent until the visitor asks to save it. */
+export function ResultsView({ sharing }: { sharing: boolean }) {
   const drafts = useDrafts();
   if (!drafts) return <div className="form-placeholder" aria-hidden="true" />;
 
@@ -24,5 +25,6 @@ export function ResultsView() {
       </div>
     );
   }
-  return <ReportView report={analyseWorkload(complete)} />;
+  const report = analyseWorkload(complete);
+  return <ReportView report={report}>{sharing && <SharePanel report={report} drafts={drafts} />}</ReportView>;
 }
