@@ -1,5 +1,6 @@
 import { findModel } from '@/data/prices';
-import { MAX_TEXT, reserveSpend } from './limits';
+import { reserveSpend } from '@/lib/server/limits';
+import { MAX_TEXT } from './limits';
 import { REPLY_SCHEMA, SYSTEM_PROMPT } from './prompt';
 
 const ENDPOINT = 'https://api.groq.com/openai/v1/chat/completions';
@@ -27,7 +28,7 @@ export function worstCaseCost(model: string): number {
 export async function askModel(userText: string): Promise<string> {
   let lastProblem = 'not tried';
   for (const model of MODELS) {
-    if (!reserveSpend(worstCaseCost(model))) throw new DailyCapError();
+    if (!(await reserveSpend(worstCaseCost(model)))) throw new DailyCapError();
     try {
       const response = await fetch(ENDPOINT, {
         method: 'POST',

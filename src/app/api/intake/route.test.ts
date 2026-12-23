@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { worstCaseCost } from '@/lib/intake/ask-model';
-import { DAILY_CAP_USD, MAX_TEXT, PER_VISITOR, resetLimits } from '@/lib/intake/limits';
+import { MAX_TEXT } from '@/lib/intake/limits';
+import { DAILY_CAP_USD, resetMemoryLimits, RULES } from '@/lib/server/limits';
 import { POST } from './route';
 
 const TEXT = 'Support chat on Claude Sonnet 5.6, 6,000 messages a day';
@@ -16,7 +17,7 @@ const send = (body: unknown, visitor = '1.1.1.1', headers: Record<string, string
 const problemOf = async (response: Response) => [response.status, ((await response.json()) as { problem?: string }).problem];
 
 beforeEach(() => {
-  resetLimits();
+  resetMemoryLimits();
   vi.stubEnv('GROQ_API_KEY', 'test-key');
   vi.stubGlobal('fetch', model);
   vi.spyOn(console, 'error').mockImplementation(() => {});
@@ -60,7 +61,7 @@ describe('POST /api/intake', () => {
   });
 
   it('limits one visitor without blocking another', async () => {
-    for (let i = 0; i < PER_VISITOR.calls; i++) expect((await send({ text: TEXT })).status).toBe(200);
+    for (let i = 0; i < RULES.intake.hits; i++) expect((await send({ text: TEXT })).status).toBe(200);
     const blocked = await send({ text: TEXT });
     expect(Number(blocked.headers.get('Retry-After'))).toBeGreaterThan(0);
     expect(await problemOf(blocked)).toEqual([429, 'too_many']);

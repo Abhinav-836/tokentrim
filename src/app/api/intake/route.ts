@@ -1,25 +1,25 @@
 import { askModel, DailyCapError, intakeIsOn } from '@/lib/intake/ask-model';
-import { MAX_TEXT, waitForVisitor } from '@/lib/intake/limits';
+import { MAX_TEXT } from '@/lib/intake/limits';
 import { readReply } from '@/lib/intake/reply';
 import type { IntakeProblem } from '@/lib/intake/problems';
+import { RULES, visitorOf, waitFor } from '@/lib/server/limits';
+import { isCrossSite } from '@/lib/server/request';
 
 export const maxDuration = 20;
 
 /** Plain English in, form lines out. Any failure is a short code; the form below keeps working. */
 export async function POST(request: Request): Promise<Response> {
   if (!intakeIsOn()) return problem('off', 503);
-  if (request.headers.get('sec-fetch-site') === 'cross-site') return problem('failed', 403);
+  if (isCrossSite(request)) return problem('failed', 403);
 
   const text = await readText(request);
   if (text === null || text.length < 15) return problem('too_short', 400);
   if (text.length > MAX_TEXT) return problem('too_long', 413);
 
-  // Vercel sets this header itself, so a visitor cannot choose their own address.
-  const visitor = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown';
-  const wait = waitForVisitor(visitor);
-  if (wait > 0) return problem('too_many', 429, { 'Retry-After': String(wait) });
-
   try {
+    const wait = await waitFor(RULES.intake, visitorOf(request));
+    if (wait > 0) return problem('too_many', 429, { 'Retry-After': String(wait) });
+
     const lines = readReply(await askModel(text), text);
     return lines.length > 0 ? Response.json({ lines }) : problem('nothing_found', 422);
   } catch (error) {
