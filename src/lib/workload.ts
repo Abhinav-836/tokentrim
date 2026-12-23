@@ -72,11 +72,12 @@ export function blankLine(id: string): DraftLine {
   };
 }
 
-/** A realistic two-line workload, so a visitor can see a full report before typing anything. */
+/** A realistic workload across three providers, which is how small teams really run, so a visitor can see a full report before typing anything. */
 export function exampleDraft(): DraftLine[] {
   return [
     { ...blankLine('example-1'), label: 'Support chat', modelId: 'openai/gpt-6.2-sol', requests: '180000', inputTokens: '1800', outputTokens: '350', cachePercent: 60 },
     { ...blankLine('example-2'), label: 'Nightly ticket tagging', modelId: 'anthropic/claude-sonnet-5-6', requests: '400000', inputTokens: '600', outputTokens: '40', taskType: 'classification_extraction', quality: 'cheapest', cachePercent: 50, batchPercent: 100 },
+    { ...blankLine('example-3'), label: 'Answers from the help centre', modelId: 'google/gemini-3.8-flash', requests: '60000', inputTokens: '4000', outputTokens: '300', taskType: 'rag_qa', cachePercent: 30 },
   ];
 }
 
