@@ -6,7 +6,7 @@ npm run test:watch       # while working
 npx vitest run src/lib/engine/levers.test.ts   # one file
 ```
 
-69 tests in 10 files. They need no keys, network or Docker. GitHub Actions runs them with lint and type checks on every push to `main`.
+70 tests in 10 files. They need no keys, network or Docker. GitHub Actions runs them with lint and type checks on every push to `main`.
 
 ## Cost engine
 

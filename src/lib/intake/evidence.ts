@@ -36,6 +36,11 @@ export function percentsIn(text: string): Set<number> {
   return new Set([...text.matchAll(/(\d{1,3})\s*(?:%|per\s?cent)/gi)].map(match => Number(match[1])));
 }
 
+/** True when the text says anything about input that repeats. Without it, a repeated share is invented. */
+export function mentionsRepetition(text: string): boolean {
+  return /prompt|context|instruction|cach|same|repeat|identical|fixed|prefix/i.test(text);
+}
+
 /** True when the text mentions the company behind this model, by name or by product. */
 export function namesProvider(text: string, modelId: string): boolean {
   const model = findModel(modelId);

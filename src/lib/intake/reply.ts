@@ -1,7 +1,7 @@
 import { findModel } from '@/data/prices';
 import { QUALITY_NEEDS, TASK_TYPES } from '@/lib/types';
 import { blankLine, LIMITS, MAX_LABEL, MAX_LINES, type DraftField, type DraftLine, type GuessableField } from '@/lib/workload';
-import { namesModel, namesProvider, numbersIn, percentsIn } from './evidence';
+import { mentionsRepetition, namesModel, namesProvider, numbersIn, percentsIn } from './evidence';
 import { JUDGED_FIELDS, PERIODS, type Period } from './prompt';
 
 /** Months are 30 days here. The arithmetic is ours, never the model's. */
@@ -86,7 +86,7 @@ function readLine(value: unknown, index: number, userText: string): DraftLine {
     draft[field] = share;
     if (!percents.has(share)) guessed.add(field);
   };
-  percent('cachePercent', 'repeated_input_percent');
+  if (mentionsRepetition(userText)) percent('cachePercent', 'repeated_input_percent');
   percent('batchPercent', 'can_wait_percent');
 
   return guessed.size > 0 ? { ...draft, guessed: [...guessed] } : draft;

@@ -236,6 +236,7 @@ All runs on 22 December 2026 with `gpt-oss-120b`. Replies took 0.4 to 2 seconds.
 | 2 | "Summarising emails with GPT-4o mini" | No model, so the form showed its default, Claude Sonnet: the wrong company at several times the price | Said to use the same size from the same provider |
 | 3 | The brief's own example: "…GPT-4-class models, about 40k chats a month, long system prompt, and a nightly job that tags 200k tickets" (24 December) | "GPT-4-class" became the smallest OpenAI model, the nightly job was put on Claude, which nobody mentioned, and the long system prompt was ignored | Gave the model each model's size, a rule for versions without a size word, and one for a long prompt. Code now moves a line off a company the visitor never named |
 | 4 | The same sentence | Everything right except that the 200k tickets were counted once a month, not every night: a bill 30 times too small | Said that a nightly amount is per day, even next to a monthly one |
+| 4 | "…6,000 messages a day, 1,800 tokens in and 350 out. Every night GPT-6 Luna tags 20,000 tickets" | A 60% repeated prompt that nobody mentioned, which would have added a saving that is not there | Code ignores a repeated share unless the text talks about repetition |
 
 Version 3 read ten other test descriptions correctly: eight in `scripts/try-intake.mjs`, plus an old Gemini model and one that names only "OpenAI". The attempted instruction and the bakery both came back as "no LLM usage found".
 

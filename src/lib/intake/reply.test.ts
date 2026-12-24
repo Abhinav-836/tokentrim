@@ -41,6 +41,11 @@ describe('readReply', () => {
     expect(draft!.guessed).toEqual(expect.arrayContaining(['inputTokens', 'cachePercent']));
   });
 
+  it('ignores a repeated share when the text says nothing about repetition (seen live with prompt 4)', () => {
+    const [draft] = readReply(reply(good), 'Support chat on Claude Sonnet 5.6, 6,000 messages a day, 1,800 tokens in and 350 out.');
+    expect(draft).toMatchObject({ cachePercent: 0, guessed: ['quality'] });
+  });
+
   it('leaves missing or impossible numbers blank instead of inventing them', () => {
     const [draft] = readReply(reply({ ...good, requests: null, period: null, input_tokens: -5, output_tokens: 9e9 }), TEXT);
     expect(draft).toMatchObject({ requests: '', inputTokens: '', outputTokens: '' });
