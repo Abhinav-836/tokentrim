@@ -1,6 +1,6 @@
 import { MODEL_PRICES } from '@/data/prices';
 import type { ModelPrice, WorkloadLine } from '@/lib/types';
-import { rankOptions, type ModelOption } from './downgrade';
+import { qualifyingModels, type ModelOption } from './downgrade';
 import { analyseLine, LEVER_ORDER, type LeverId, type LeverOptions, type LineReport } from './levers';
 
 /** Above this monthly saving the results page offers a call with Meterline. */
@@ -10,7 +10,7 @@ export const LOW_SAVING = 50;
 
 export interface LineResult extends LineReport {
   line: WorkloadLine;
-  /** Up to three cheaper models that meet the quality need, cheapest first, at list price. */
+  /** The three cheapest other models that meet the quality need, at list price. They may cost more than today's. */
   topOptions: ModelOption[];
   /** Things the numbers do not cover, e.g. prompts longer than the listed price allows. */
   warnings: string[];
@@ -35,7 +35,7 @@ export function analyseWorkload(lines: readonly WorkloadLine[], options: LeverOp
 
   const results: LineResult[] = lines.map(line => {
     const report = analyseLine(line, options);
-    return { ...report, line, topOptions: rankOptions(line, options).slice(0, 3), warnings: promptLengthWarnings(line, report, options) };
+    return { ...report, line, topOptions: qualifyingModels(line, options).slice(0, 3), warnings: promptLengthWarnings(line, report, options) };
   });
 
   const sum = (pick: (r: LineResult) => number) => results.reduce((total, r) => total + pick(r), 0);

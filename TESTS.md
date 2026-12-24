@@ -6,16 +6,16 @@ npm run test:watch       # while working
 npx vitest run src/lib/engine/levers.test.ts   # one file
 ```
 
-70 tests in 10 files. They need no keys, network or Docker. GitHub Actions runs them with lint and type checks on every push to `main`.
+72 tests in 10 files. They need no keys, network or Docker. GitHub Actions runs them with lint and type checks on every push to `main`.
 
 ## Cost engine
 
 | File | What it covers |
 |---|---|
 | `src/lib/engine/cost.test.ts` | Monthly list cost by hand-checked numbers, and impossible input is an error instead of a number |
-| `src/lib/engine/downgrade.test.ts` | The cheapest model that meets the quality need, never one below it, ties go to the provider you already use |
+| `src/lib/engine/downgrade.test.ts` | The cheapest model that meets the quality need, never one below it, ties go to the provider you already use, and what a switch means besides the price |
 | `src/lib/engine/levers.test.ts` | Each step alone and in order. **No double-counting:** for every model at every quality level, the steps add up exactly to the total saving |
-| `src/lib/engine/report.test.ts` | Several workloads together, the $1,000 and $50 verdicts, warnings for prompts longer than a listed price allows |
+| `src/lib/engine/report.test.ts` | Several workloads together, three alternatives for every one of them, the $1,000 and $50 verdicts, warnings for prompts longer than a listed price allows |
 | `src/data/prices.test.ts` | Every price has an official source and a check date, and every model has a tier |
 | `src/data/docs.test.ts` | PRICING_SOURCES.md lists every price in the engine, and PROMPTS.md holds the exact prompt and schema that are sent |
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { suggestDowngrade } from './downgrade';
+import { suggestDowngrade, tradeOff } from './downgrade';
 import { MODEL_PRICES } from '@/data/prices';
 import { MODEL_TIERS } from '@/data/tiers';
 import type { WorkloadLine } from '@/lib/types';
@@ -72,6 +72,12 @@ describe('suggestDowngrade', () => {
       const s = suggestDowngrade(line({ modelId: model.id }));
       if (s) expect(s.monthlySaving).toBeGreaterThan(0);
     }
+  });
+
+  it('says what a switch means besides the price', () => {
+    const terra = MODEL_PRICES.find(m => m.id === 'openai/gpt-6.1-terra')!;
+    expect(tradeOff('anthropic/claude-sonnet-5-6', terra)).toBe('New contract and key with OpenAI, a step below what you use, so test it first.');
+    expect(tradeOff('openai/gpt-6.2-sol', terra)).toBe('Same provider, no step down in rating.');
   });
 
   it('rejects a model it has no price for instead of guessing', () => {

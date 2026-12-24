@@ -36,6 +36,13 @@ describe('analyseWorkload', () => {
     expect(result!.topOptions[0]!.model.id).toBe(result!.recommendedModelId);
   });
 
+  it('still compares three models when the current one is already the cheapest', () => {
+    const [result] = analyseWorkload([line({ modelId: 'openai/gpt-6-luna', taskType: 'classification_extraction', quality: 'cheapest', avgInputTokens: 500, avgOutputTokens: 30 })]).lines;
+    expect(result!.recommendedModelId).toBe('openai/gpt-6-luna');
+    expect(result!.topOptions).toHaveLength(3);
+    expect(result!.topOptions.every(o => o.monthly >= result!.currentMonthly)).toBe(true);
+  });
+
   it('is honest about small bills and flags big savings', () => {
     expect(analyseWorkload([line({ requestsPerMonth: 100 })]).verdict).toBe('low');
     expect(analyseWorkload([line()]).verdict).toBe('high');

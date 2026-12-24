@@ -1,5 +1,7 @@
 import Link from 'next/link';
 import { findModel } from '@/data/prices';
+import { MODEL_TIERS } from '@/data/tiers';
+import { tradeOff } from '@/lib/engine/downgrade';
 import { CACHE_HIT_RATE, COMMITTED_DISCOUNT, ROUTED_SHARE } from '@/lib/engine/levers';
 import type { LineResult, WorkloadReport } from '@/lib/engine/report';
 import { money, percent, rupees, RUPEES_PER_DOLLAR } from '@/lib/format';
@@ -7,6 +9,11 @@ import { TASK_LABELS } from '@/lib/workload';
 import { LEVER_NAMES, LeverChart } from './LeverChart';
 
 const modelName = (id: string) => findModel(id)?.name ?? id;
+
+function tierName(id: string): string {
+  const tier = MODEL_TIERS[id];
+  return tier ? `${tier[0]!.toUpperCase()}${tier.slice(1)} tier.` : 'No rating yet.';
+}
 
 interface Props {
   report: WorkloadReport;
@@ -155,12 +162,12 @@ function LineCard({ result, index }: { result: LineResult; index: number }) {
         {result.topOptions.length > 0 && (
           <div className="scroll">
             <table>
-              <caption>Cheapest models that meet your bar, at list price</caption>
+              <caption>Top three alternatives that meet your bar, at list price</caption>
               <tbody>
                 <tr>
                   <th scope="row">
                     {modelName(result.currentModelId)}
-                    <span className="hint">What you use now</span>
+                    <span className="hint">What you use now. {tierName(result.currentModelId)}</span>
                   </th>
                   <td>{money(result.currentMonthly)}</td>
                 </tr>
@@ -168,6 +175,9 @@ function LineCard({ result, index }: { result: LineResult; index: number }) {
                   <tr key={model.id}>
                     <th scope="row">
                       {model.name}
+                      <span className="hint">
+                        {tierName(model.id)} {tradeOff(result.currentModelId, model)}
+                      </span>
                       <a className="hint" href={model.sourceUrl} rel="noreferrer" target="_blank">
                         Official price<span className="sr-only"> for {model.name}</span>
                       </a>
