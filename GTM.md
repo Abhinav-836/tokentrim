@@ -4,7 +4,7 @@
 
 The **technical founder or first engineering lead of a 3 to 20 person startup** that has put an LLM into its product and pays $500 to $10,000 a month for it. They chose the model in week one, from a tutorial or a benchmark, and nobody has looked at that choice since. They are the person who can change a model name in production the same afternoon.
 
-It is not for enterprises (someone in procurement owns that bill) or hobby projects (a $20 bill is not worth ten minutes).
+It is not for enterprises (someone in procurement owns that bill) or hobby projects (a $20 bill is not worth ten minutes). It is also not for people who only pay for a ChatGPT-style subscription, which is what two of my three conversations turned out to be.
 
 ## The moment they look for this
 
