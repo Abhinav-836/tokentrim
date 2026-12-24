@@ -37,7 +37,7 @@ describe('readReply', () => {
   });
 
   it('does not take a number about something else as a token count or a percentage', () => {
-    const [draft] = readReply(reply({ ...good, input_tokens: 2000, repeated_input_percent: 40 }), 'Support chat on Claude Sonnet 5.6 for 2,000 users in 40 cities, 6,000 messages a day');
+    const [draft] = readReply(reply({ ...good, input_tokens: 2000, repeated_input_percent: 40 }), 'Support chat on Claude Sonnet 5.6 for 2,000 users in 40 cities, 6,000 messages a day, always the same system prompt');
     expect(draft!.guessed).toEqual(expect.arrayContaining(['inputTokens', 'cachePercent']));
   });
 
