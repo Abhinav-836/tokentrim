@@ -14,9 +14,9 @@ TokenTrim uses an LLM for one job: turning "we run support chat on Sonnet, 6,000
 | Settings | temperature 0, low reasoning effort, strict JSON schema |
 | Limits | 2,000 characters in, 3,000 tokens out, 8 seconds per model |
 | Cost | at most $0.0046 a call, counting every character as a token |
-| Daily cap | $2, booked before each call at the worst-case price: about 435 calls. After that the box says the day's budget is used and the form carries on |
+| Daily cap | $2, booked before each call at the worst-case price: about 430 calls. After that the box says the day's budget is used and the form carries on |
 
-## The prompt, version 4
+## The prompt, version 5
 
 This is the full text as it is sent. `src/data/docs.test.ts` fails if it differs from the code.
 
@@ -30,7 +30,7 @@ Make one line per distinct use of a model, at most 10. If the text describes no 
 For each line:
 - label: 2 to 5 plain words naming the job, such as "Support chat".
 - model: the id from the list below that matches what they use. If their model is not listed, for example an older version, use the listed model of the same size from the same provider: a mini, nano, flash, lite or haiku model is the provider's small one. If they give a version or a class with no size word, such as "GPT-4" or "GPT-4-class", use the provider's first mid model, never a small one. If a line names no model of its own, use the model from another line of the same description. Use null only if the whole text names neither a model nor a provider.
-- requests and period: the number exactly as they gave it, with its period. "50k a day" is requests 50000 and period "day". Do not convert it to months. If they give users and messages per user, multiply those two only. If they give no volume, use null for both. Never guess a volume.
+- requests and period: the number exactly as they gave it, with its period. "50k a day" is requests 50000 and period "day". An amount for a nightly job is per day, even if another number in the text is per month: "a nightly job that tags 200k tickets" is 200000 and "day". Do not convert it to months. If they give users and messages per user, multiply those two only. If they give no volume, use null for both. Never guess a volume.
 - input_tokens and output_tokens: average per request. If they give words, use 4 tokens for every 3 words. If they give a page count, use 600 tokens a page. Input includes the system prompt and any documents sent with it. If they say nothing about size, use these typical values (input, output): chat 1500, 300; classification_extraction 500, 30; summarisation 2000, 200; code_generation 3000, 800; rag_qa 4000, 400; agentic 8000, 1000. If they say the prompt or context is long but give no size, double the typical input.
 - task_type: chat (conversation or support), classification_extraction (tagging, routing, pulling out fields), summarisation, code_generation, rag_qa (answers from documents that are looked up), agentic (several steps or tool calls).
 - quality: frontier only if they say quality must not drop or the work is high-stakes. cheapest if they say cost matters most or the task is simple tagging. Otherwise good_enough.
@@ -235,6 +235,7 @@ All runs on 22 December 2026 with `gpt-oss-120b`. Replies took 0.4 to 2 seconds.
 | 1 | "We have a chatbot on Claude… it costs too much" | Token sizes left blank; elsewhere, 100 tokens in for a support ticket | Gave a typical size for each kind of task |
 | 2 | "Summarising emails with GPT-4o mini" | No model, so the form showed its default, Claude Sonnet: the wrong company at several times the price | Said to use the same size from the same provider |
 | 3 | The brief's own example: "…GPT-4-class models, about 40k chats a month, long system prompt, and a nightly job that tags 200k tickets" (24 December) | "GPT-4-class" became the smallest OpenAI model, the nightly job was put on Claude, which nobody mentioned, and the long system prompt was ignored | Gave the model each model's size, a rule for versions without a size word, and one for a long prompt. Code now moves a line off a company the visitor never named |
+| 4 | The same sentence | Everything right except that the 200k tickets were counted once a month, not every night: a bill 30 times too small | Said that a nightly amount is per day, even next to a monthly one |
 
 Version 3 read ten other test descriptions correctly: eight in `scripts/try-intake.mjs`, plus an old Gemini model and one that names only "OpenAI". The attempted instruction and the bakery both came back as "no LLM usage found".
 

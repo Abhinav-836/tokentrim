@@ -3,7 +3,7 @@ import { QUALITY_NEEDS, TASK_TYPES } from '@/lib/types';
 import { MAX_LINES } from '@/lib/workload';
 
 /** The reasoning behind each rule, and what changed between versions, is in PROMPTS.md. */
-export const PROMPT_VERSION = 4;
+export const PROMPT_VERSION = 5;
 
 export const PERIODS = ['hour', 'day', 'week', 'month'] as const;
 export type Period = (typeof PERIODS)[number];
@@ -20,7 +20,7 @@ Make one line per distinct use of a model, at most ${MAX_LINES}. If the text des
 For each line:
 - label: 2 to 5 plain words naming the job, such as "Support chat".
 - model: the id from the list below that matches what they use. If their model is not listed, for example an older version, use the listed model of the same size from the same provider: a mini, nano, flash, lite or haiku model is the provider's small one. If they give a version or a class with no size word, such as "GPT-4" or "GPT-4-class", use the provider's first mid model, never a small one. If a line names no model of its own, use the model from another line of the same description. Use null only if the whole text names neither a model nor a provider.
-- requests and period: the number exactly as they gave it, with its period. "50k a day" is requests 50000 and period "day". Do not convert it to months. If they give users and messages per user, multiply those two only. If they give no volume, use null for both. Never guess a volume.
+- requests and period: the number exactly as they gave it, with its period. "50k a day" is requests 50000 and period "day". An amount for a nightly job is per day, even if another number in the text is per month: "a nightly job that tags 200k tickets" is 200000 and "day". Do not convert it to months. If they give users and messages per user, multiply those two only. If they give no volume, use null for both. Never guess a volume.
 - input_tokens and output_tokens: average per request. If they give words, use 4 tokens for every 3 words. If they give a page count, use 600 tokens a page. Input includes the system prompt and any documents sent with it. If they say nothing about size, use these typical values (input, output): chat 1500, 300; classification_extraction 500, 30; summarisation 2000, 200; code_generation 3000, 800; rag_qa 4000, 400; agentic 8000, 1000. If they say the prompt or context is long but give no size, double the typical input.
 - task_type: chat (conversation or support), classification_extraction (tagging, routing, pulling out fields), summarisation, code_generation, rag_qa (answers from documents that are looked up), agentic (several steps or tool calls).
 - quality: frontier only if they say quality must not drop or the work is high-stakes. cheapest if they say cost matters most or the task is simple tagging. Otherwise good_enough.
