@@ -1,7 +1,7 @@
 import { findModel } from '@/data/prices';
 import { QUALITY_NEEDS, TASK_TYPES } from '@/lib/types';
 import { blankLine, LIMITS, MAX_LABEL, MAX_LINES, type DraftField, type DraftLine, type GuessableField } from '@/lib/workload';
-import { namesModel, numbersIn, percentsIn } from './evidence';
+import { namesModel, namesProvider, numbersIn, percentsIn } from './evidence';
 import { JUDGED_FIELDS, PERIODS, type Period } from './prompt';
 
 /** Months are 30 days here. The arithmetic is ours, never the model's. */
@@ -23,7 +23,13 @@ export function readReply(json: string, userText: string): DraftLine[] {
     throw new BadReplyError('The reply was not JSON.');
   }
   if (!isRecord(data) || !Array.isArray(data.lines)) throw new BadReplyError('The reply had no list of lines.');
-  return data.lines.slice(0, MAX_LINES).map((line, index) => readLine(line, index, userText));
+  const lines = data.lines.slice(0, MAX_LINES).map((line, index) => readLine(line, index, userText));
+
+  // The model sometimes puts a line on a company the user never mentioned. If another line has one
+  // they did mention, that is the better guess.
+  const known = lines.find(line => namesProvider(userText, line.modelId));
+  if (!known) return lines;
+  return lines.map(line => (namesProvider(userText, line.modelId) ? line : { ...line, modelId: known.modelId }));
 }
 
 function readLine(value: unknown, index: number, userText: string): DraftLine {

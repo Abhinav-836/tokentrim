@@ -13,10 +13,10 @@ TokenTrim uses an LLM for one job: turning "we run support chat on Sonnet, 6,000
 | Model | `gpt-oss-120b` on Groq, then `gpt-oss-20b` if the first is busy, slow or down |
 | Settings | temperature 0, low reasoning effort, strict JSON schema |
 | Limits | 2,000 characters in, 3,000 tokens out, 8 seconds per model |
-| Cost | at most $0.0043 a call, counting every character as a token |
-| Daily cap | $2, booked before each call at the worst-case price: about 460 calls. After that the box says the day's budget is used and the form carries on |
+| Cost | at most $0.0046 a call, counting every character as a token |
+| Daily cap | $2, booked before each call at the worst-case price: about 435 calls. After that the box says the day's budget is used and the form carries on |
 
-## The prompt, version 3
+## The prompt, version 4
 
 This is the full text as it is sent. `src/data/docs.test.ts` fails if it differs from the code.
 
@@ -29,37 +29,37 @@ Make one line per distinct use of a model, at most 10. If the text describes no 
 
 For each line:
 - label: 2 to 5 plain words naming the job, such as "Support chat".
-- model: the id from the list below that matches what they use. If their model is not listed, for example an older version, use the listed model of the same size from the same provider: a mini, nano, flash, lite or haiku model is the provider's small one. Use null only if they name neither a model nor a provider.
+- model: the id from the list below that matches what they use. If their model is not listed, for example an older version, use the listed model of the same size from the same provider: a mini, nano, flash, lite or haiku model is the provider's small one. If they give a version or a class with no size word, such as "GPT-4" or "GPT-4-class", use the provider's first mid model, never a small one. If a line names no model of its own, use the model from another line of the same description. Use null only if the whole text names neither a model nor a provider.
 - requests and period: the number exactly as they gave it, with its period. "50k a day" is requests 50000 and period "day". Do not convert it to months. If they give users and messages per user, multiply those two only. If they give no volume, use null for both. Never guess a volume.
-- input_tokens and output_tokens: average per request. If they give words, use 4 tokens for every 3 words. If they give a page count, use 600 tokens a page. Input includes the system prompt and any documents sent with it. If they say nothing about size, use these typical values (input, output): chat 1500, 300; classification_extraction 500, 30; summarisation 2000, 200; code_generation 3000, 800; rag_qa 4000, 400; agentic 8000, 1000.
+- input_tokens and output_tokens: average per request. If they give words, use 4 tokens for every 3 words. If they give a page count, use 600 tokens a page. Input includes the system prompt and any documents sent with it. If they say nothing about size, use these typical values (input, output): chat 1500, 300; classification_extraction 500, 30; summarisation 2000, 200; code_generation 3000, 800; rag_qa 4000, 400; agentic 8000, 1000. If they say the prompt or context is long but give no size, double the typical input.
 - task_type: chat (conversation or support), classification_extraction (tagging, routing, pulling out fields), summarisation, code_generation, rag_qa (answers from documents that are looked up), agentic (several steps or tool calls).
 - quality: frontier only if they say quality must not drop or the work is high-stakes. cheapest if they say cost matters most or the task is simple tagging. Otherwise good_enough.
-- repeated_input_percent: the share of the input that is identical in every request, such as a fixed system prompt or the same document. null if they say nothing about it.
+- repeated_input_percent: the share of the input that is identical in every request, such as a fixed system prompt or the same document. If they mention a long system prompt or shared context but give no share, use 60. null if they say nothing about it.
 - can_wait_percent: the share of requests that do not need an answer straight away, 0 to 100. Work that runs every night, overnight, on a schedule or in the background is 100. null if they say nothing about it.
 - guessed: which of task_type and quality you chose without the user saying so. Leave out the ones their words make clear.
 
-Models:
-- openai/gpt-6.3-astra: GPT-6.3 Astra
-- openai/gpt-6.2-sol: GPT-6.2 Sol
-- openai/gpt-6.1-terra: GPT-6.1 Terra
-- openai/gpt-6-luna: GPT-6 Luna
-- anthropic/claude-fable-5-2: Claude Fable 5.2
-- anthropic/claude-opus-5-6: Claude Opus 5.6
-- anthropic/claude-opus-5-5: Claude Opus 5.5
-- anthropic/claude-sonnet-5-6: Claude Sonnet 5.6
-- anthropic/claude-sonnet-5-5: Claude Sonnet 5.5
-- anthropic/claude-haiku-5-5: Claude Haiku 5.5
-- google/gemini-4-carbon: Gemini 4 Carbon
-- google/gemini-3.1-pro-preview: Gemini 3.1 Pro (preview)
-- google/gemini-3.8-flash: Gemini 3.8 Flash
-- google/gemini-3.1-flash-lite: Gemini 3.1 Flash-Lite
-- mistral/mistral-large-4: Mistral Large 4
-- mistral/mistral-small-4: Mistral Small 4
-- mistral/ministral-3-8b: Ministral 3 8B
-- deepseek/deepseek-v4-pro: DeepSeek V4 Pro
-- deepseek/deepseek-flash: DeepSeek V4.1 Flash
-- groq/gpt-oss-120b: gpt-oss-120b (Groq)
-- groq/gpt-oss-20b: gpt-oss-20b (Groq)
+Models, with their size:
+- openai/gpt-6.3-astra: GPT-6.3 Astra, flagship
+- openai/gpt-6.2-sol: GPT-6.2 Sol, mid
+- openai/gpt-6.1-terra: GPT-6.1 Terra, mid
+- openai/gpt-6-luna: GPT-6 Luna, small
+- anthropic/claude-fable-5-2: Claude Fable 5.2, flagship
+- anthropic/claude-opus-5-6: Claude Opus 5.6, flagship
+- anthropic/claude-opus-5-5: Claude Opus 5.5, flagship
+- anthropic/claude-sonnet-5-6: Claude Sonnet 5.6, mid
+- anthropic/claude-sonnet-5-5: Claude Sonnet 5.5, mid
+- anthropic/claude-haiku-5-5: Claude Haiku 5.5, small
+- google/gemini-4-carbon: Gemini 4 Carbon, flagship
+- google/gemini-3.1-pro-preview: Gemini 3.1 Pro (preview), flagship
+- google/gemini-3.8-flash: Gemini 3.8 Flash, mid
+- google/gemini-3.1-flash-lite: Gemini 3.1 Flash-Lite, small
+- mistral/mistral-large-4: Mistral Large 4, flagship
+- mistral/mistral-small-4: Mistral Small 4, mid
+- mistral/ministral-3-8b: Ministral 3 8B, small
+- deepseek/deepseek-v4-pro: DeepSeek V4 Pro, flagship
+- deepseek/deepseek-flash: DeepSeek V4.1 Flash, small
+- groq/gpt-oss-120b: gpt-oss-120b (Groq), mid
+- groq/gpt-oss-20b: gpt-oss-20b (Groq), small
 ```
 
 The rules that matter, and why each one is there:
@@ -222,7 +222,7 @@ Sent with every call as a strict JSON schema, and checked again in `reply.ts`.
 
 The automated tests use canned replies, so CI needs no key. They cover malformed replies, timeouts, the fallback model, both limits and false "the user said so" claims.
 
-`npm run intake:try` sends eight descriptions to a running copy with a real key: a clear one, a vague one, one in Hinglish with "2 lakh", an unlisted model, an attempted instruction and one about a bakery.
+`npm run intake:try` sends nine descriptions to a running copy with a real key: the example from the brief, a clear one, a vague one, one in Hinglish with "2 lakh", an unlisted model, an attempted instruction and one about a bakery.
 
 ## What live runs changed
 
@@ -234,7 +234,8 @@ All runs on 22 December 2026 with `gpt-oss-120b`. Replies took 0.4 to 2 seconds.
 | 1 | "Every night GPT-6 Luna tags 20,000 tickets" | Nothing about being able to wait, so the batch saving was missed | Said that nightly, scheduled and background work is 100% |
 | 1 | "We have a chatbot on Claude… it costs too much" | Token sizes left blank; elsewhere, 100 tokens in for a support ticket | Gave a typical size for each kind of task |
 | 2 | "Summarising emails with GPT-4o mini" | No model, so the form showed its default, Claude Sonnet: the wrong company at several times the price | Said to use the same size from the same provider |
+| 3 | The brief's own example: "…GPT-4-class models, about 40k chats a month, long system prompt, and a nightly job that tags 200k tickets" (24 December) | "GPT-4-class" became the smallest OpenAI model, the nightly job was put on Claude, which nobody mentioned, and the long system prompt was ignored | Gave the model each model's size, a rule for versions without a size word, and one for a long prompt. Code now moves a line off a company the visitor never named |
 
-Version 3 read all ten test descriptions correctly: the eight in `scripts/try-intake.mjs`, plus an old Gemini model and one that names only "OpenAI". The attempted instruction and the bakery both came back as "no LLM usage found".
+Version 3 read ten other test descriptions correctly: eight in `scripts/try-intake.mjs`, plus an old Gemini model and one that names only "OpenAI". The attempted instruction and the bakery both came back as "no LLM usage found".
 
 **Still weak:** there is no task type for writing copy, so "short product descriptions" lands on summarising or classification from run to run. It is marked as a guess. Ten descriptions is a small test, and I wrote them all myself.

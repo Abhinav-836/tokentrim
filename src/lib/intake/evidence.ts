@@ -1,4 +1,15 @@
 import { findModel } from '@/data/prices';
+import type { Provider } from '@/lib/types';
+
+/** What people write when they mean each company. */
+const BRANDS: Record<Provider, RegExp> = {
+  openai: /gpt|openai/i,
+  anthropic: /claude|anthropic|fable|opus|sonnet|haiku/i,
+  google: /gemini|google/i,
+  mistral: /mistral/i,
+  deepseek: /deepseek/i,
+  groq: /groq|gpt-oss/i,
+};
 
 const UNITS: Record<string, number> = {
   k: 1e3, thousand: 1e3,
@@ -23,6 +34,12 @@ export function numbersIn(text: string): Set<number> {
 /** Percentages only: "60%" and "60 percent", not the 60 in "60 users". */
 export function percentsIn(text: string): Set<number> {
   return new Set([...text.matchAll(/(\d{1,3})\s*(?:%|per\s?cent)/gi)].map(match => Number(match[1])));
+}
+
+/** True when the text mentions the company behind this model, by name or by product. */
+export function namesProvider(text: string, modelId: string): boolean {
+  const model = findModel(modelId);
+  return model !== undefined && BRANDS[model.provider].test(text);
 }
 
 /** True when the text names this exact model ("sonnet 5.6"), not just its family ("sonnet"). */

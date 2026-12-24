@@ -42,7 +42,7 @@ flowchart LR
 
 ## What the LLM may cost and how long it may take
 
-- **Per call:** at most $0.0043, counting every character as a token and the longest reply allowed.
+- **Per call:** at most $0.0046, counting every character as a token and the longest reply allowed.
 - **Per day:** $2, against the brief's limit of $5. The worst case is booked in one SQL statement *before* the call, so parallel requests cannot overshoot. At the cap, the box says the day's budget is used and the form carries on.
 - **Per visitor:** 8 readings in 10 minutes, 20 saved reports an hour, 5 emails an hour. One inbox gets at most 3 emails a day, whoever asks.
 - **Input:** 2,000 characters, checked in the browser and again on the server.
@@ -55,7 +55,7 @@ If the database cannot be reached, the plain-English box refuses to call the mod
 
 That is 7 a minute on average, perhaps 60 in a busy one. In the order things would break:
 
-1. **The $2 budget.** It pays for about 460 readings at the worst-case price. Booking the worst case and refunding the difference after each reply would stretch it several times over. Then raise the cap on purpose.
+1. **The $2 budget.** It pays for about 435 readings at the worst-case price. Booking the worst case and refunding the difference after each reply would stretch it several times over. Then raise the cap on purpose.
 2. **Email.** 2,000 emails a day is past a free plan, and a slow provider holds the request open. I would write emails to an outbox table and send them from a scheduled job with retries.
 3. **Storage.** A report is about 7 KB of JSON, so 70 MB a day and 26 GB a year. I would store the form lines and a price-list version instead (under 1 KB) and compute the page from those.
 4. **Reads.** A saved report never changes, so `/r/[id]` and its image can be cached at the edge for good. A link that goes viral then costs one database read.

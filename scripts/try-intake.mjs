@@ -4,6 +4,7 @@ import { writeFileSync } from 'node:fs';
 
 const SITE = process.argv[2] ?? 'http://localhost:3000';
 const CASES = [
+  ['from the brief', 'We run a support bot on GPT-4-class models, about 40k chats a month, long system prompt, and a nightly job that tags 200k tickets.'],
   ['clear', 'Support chat on Claude Sonnet 5.6, 6,000 messages a day, 1,800 tokens in and 350 out. 60% of every prompt is the same system prompt.'],
   ['two jobs', 'We use GPT-6.2 Sol for a document Q&A tool, 50k questions a month, about 5 pages of context each. Every night GPT-6 Luna tags 20,000 tickets.'],
   ['vague', 'We have a chatbot on Claude for our customers and it costs too much.'],

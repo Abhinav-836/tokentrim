@@ -36,7 +36,7 @@ My time is counted at $25 an hour **(A)**, and a sales call with follow-up at $1
 | Meterline's own leads and invoices | about $1 | $800 | Yes |
 | Search ads: $4 a click **(A)**, 40% finish | $10 | $2,600 | Yes, if the rates above hold. Not before they are measured |
 
-The AI feature costs at most $0.0043 a report, which is too small to matter.
+The AI feature costs at most $0.0046 a report, which is too small to matter.
 
 ## What must be true for $1M ARR in 18 months
 

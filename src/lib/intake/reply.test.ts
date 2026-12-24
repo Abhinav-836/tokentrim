@@ -51,6 +51,14 @@ describe('readReply', () => {
     expect(readReply(reply({ ...good, model: null, guessed: [] }), 'support chat, 6,000 a day')[0]!.guessed).toContain('modelId');
   });
 
+  it('keeps a line on a company the user mentioned (seen live with the example from the brief)', () => {
+    const text = 'We run a support bot on GPT-4-class models, about 40k chats a month, long system prompt, and a nightly job that tags 200k tickets.';
+    const bot = { ...good, model: 'openai/gpt-6.2-sol', requests: 40_000, period: 'month' };
+    const [first, second] = readReply(reply(bot, { ...good, model: 'anthropic/claude-haiku-5-5' }), text);
+    expect([first!.modelId, second!.modelId]).toEqual(['openai/gpt-6.2-sol', 'openai/gpt-6.2-sol']);
+    expect(second!.guessed).toContain('modelId');
+  });
+
   it('rejects replies that are not the agreed shape', () => {
     for (const bad of ['', 'Sure! Here you go', '[]', '{"lines":{}}', reply('x'), reply({ ...good, task_type: 'poetry' }), reply({ ...good, quality: null })]) {
       expect(() => readReply(bad, TEXT), bad).toThrow(BadReplyError);
