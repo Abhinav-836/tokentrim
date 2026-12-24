@@ -27,7 +27,7 @@ If two qualifying models cost the same, TokenTrim picks the provider the user is
 
 Checked against the [Artificial Analysis Intelligence Index](https://artificialanalysis.ai/leaderboards/models) on 2026-12-21, and again on 2026-12-22 for the three models added that day. The index lists each model at its highest reasoning setting ("Max"/"High"), so real-world scores at default settings can be lower; that is one more reason to round down.
 
-**Bands:** frontier = 55 or more, strong = 40–54, light = below 40. A model with no published score keeps the tier its provider's positioning suggests and is marked *unverified*.
+**Bands:** frontier = 55 or more, strong = 40–54, light = below 40. A model with no published score keeps the tier its provider's positioning suggests and is marked *unverified*. For those models the source is how the provider presents them on its own page, linked per model in [PRICING_SOURCES.md](PRICING_SOURCES.md), and the placement is my judgement.
 
 | Model | Index | Tier | Note |
 |---|---|---|---|

@@ -6,7 +6,7 @@ npm run test:watch       # while working
 npx vitest run src/lib/engine/levers.test.ts   # one file
 ```
 
-66 tests in 9 files. They need no keys, network or Docker. GitHub Actions runs them with lint and type checks on every push to `main`.
+68 tests in 10 files. They need no keys, network or Docker. GitHub Actions runs them with lint and type checks on every push to `main`.
 
 ## Cost engine
 
@@ -17,6 +17,7 @@ npx vitest run src/lib/engine/levers.test.ts   # one file
 | `src/lib/engine/levers.test.ts` | Each step alone and in order. **No double-counting:** for every model at every quality level, the steps add up exactly to the total saving |
 | `src/lib/engine/report.test.ts` | Several workloads together, the $1,000 and $50 verdicts, warnings for prompts longer than a listed price allows |
 | `src/data/prices.test.ts` | Every price has an official source and a check date, and every model has a tier |
+| `src/data/docs.test.ts` | PRICING_SOURCES.md lists every price in the engine, and PROMPTS.md holds the exact prompt and schema that are sent |
 
 ## Reading plain English (the LLM's output is checked, not trusted)
 
