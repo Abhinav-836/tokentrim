@@ -11,6 +11,7 @@ export default function Home() {
           Tell us which models you call and how often. See today&apos;s cost, cheaper models that meet your quality bar, and the discounts
           you are missing.
         </p>
+        <p className="hint">For API bills. It does not cover subscriptions such as ChatGPT Plus or Claude Pro.</p>
       </div>
       <WorkloadForm plainEnglish={intakeIsOn()} />
       <section className="faq" aria-labelledby="faq">
