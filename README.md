@@ -3,7 +3,7 @@
 TokenTrim tells engineers and founders what their LLM API bill should be. Describe your workload (models, requests, prompt sizes) and see what you spend today, which cheaper models meet your quality bar, and which pricing levers you are missing, with every price linked to the provider's official pricing page.
 
 **Live URL:** https://tokentrim-roan-five.vercel.app
-**Demo video:** added on 24 December.
+**Demo video (61 seconds):** https://youtu.be/FQhYhUER-fc
 
 | | |
 |---|---|
